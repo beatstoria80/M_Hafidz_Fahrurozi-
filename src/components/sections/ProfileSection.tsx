@@ -12,9 +12,9 @@ export function ProfileSection({ invitation }: ProfileSectionProps) {
   return (
     <section
       id="profil"
-      className="scroll-mt-14 flex flex-col items-center justify-center px-2 py-2"
+      className="-mt-6 scroll-mt-14 flex flex-col items-center justify-center px-2 pb-4"
     >
-      <div className="animate-float-gentle relative aspect-[3/4] w-full max-w-[300px]">
+      <div className="animate-float-gentle relative aspect-[3/4] w-full max-w-[285px]">
         <Image
           src="/Robot%20Ceria%20dan%20Anak%20Membuat%20Hati.png"
           alt={altText}
