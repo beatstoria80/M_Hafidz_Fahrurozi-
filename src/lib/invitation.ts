@@ -19,6 +19,7 @@ export const EventScheduleSchema = z.object({
   venueName: z.string().min(1),
   address: z.string().min(1),
   mapsUrl: z.string().url(),
+  mapsEmbedUrl: z.string().url().optional(),
 });
 export type EventSchedule = z.infer<typeof EventScheduleSchema>;
 

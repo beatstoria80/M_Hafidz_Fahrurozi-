@@ -77,6 +77,7 @@ export function EventSection({ invitation }: EventSectionProps) {
 
               <MapsModalButton
                 mapsUrl={schedule.mapsUrl}
+                mapsEmbedUrl={schedule.mapsEmbedUrl}
                 address={schedule.address}
                 accentClassName={theme.accentBg}
               />

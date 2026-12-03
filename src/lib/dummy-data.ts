@@ -33,6 +33,8 @@ export const HAFIDZ_INVITATION: InvitationConfig = {
       venueName: "Lokasi Acara",
       address: "Jln. Raya Tanjungsari No. 195, samping Tahu Yunyun",
       mapsUrl: "https://maps.app.goo.gl/M6mCSoXMKFS4D83b8?g_st=aw",
+      mapsEmbedUrl:
+        "https://www.google.com/maps/embed?origin=mfe&pb=!1m4!3m2!1m1!4s17875854674840604749!6i17!3m1!1sid!5m1!1sid",
     },
   ],
   gallery: [
