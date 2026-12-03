@@ -39,7 +39,7 @@ export function Lightbox({ images, altPrefix }: LightboxProps) {
             key={`${src}-${index}`}
             type="button"
             onClick={() => setActiveIndex(index)}
-            className="group relative aspect-[4/3] overflow-hidden rounded-2xl border border-black/10 bg-black/5 transition active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-amber-500"
+            className="group relative aspect-[4/3] overflow-hidden rounded-2xl border border-white/15 bg-white/5 transition active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-amber-400"
           >
             <Image
               src={src}
@@ -57,14 +57,14 @@ export function Lightbox({ images, altPrefix }: LightboxProps) {
           role="dialog"
           aria-modal="true"
           aria-label="Pratinjau galeri foto"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-md"
           onClick={() => setActiveIndex(null)}
         >
           <div
             className="relative flex w-full max-w-[400px] flex-col items-center gap-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-black">
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-white/15 bg-slate-950">
               <Image
                 src={images[activeIndex]}
                 alt={`${altPrefix} ${activeIndex + 1}`}
@@ -97,7 +97,7 @@ export function Lightbox({ images, altPrefix }: LightboxProps) {
               <button
                 type="button"
                 onClick={() => setActiveIndex(null)}
-                className="min-h-[44px] rounded-full bg-white px-4 py-2 text-black active:scale-95 hover:bg-white/90"
+                className="min-h-[44px] rounded-full bg-amber-300 px-4 py-2 text-slate-950 active:scale-95 hover:bg-amber-200"
               >
                 Tutup
               </button>

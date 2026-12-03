@@ -18,7 +18,7 @@ const playfair = Playfair_Display({
 export const metadata: Metadata = {
   title: "Walimatul Khitan — Muhammad Hafidz Fahrurozi",
   description:
-    "Undangan digital Walimatul Khitan Muhammad Hafidz Fahrurozi.",
+    "Undangan digital interaktif Walimatul Khitan Muhammad Hafidz Fahrurozi.",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
@@ -30,7 +30,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#0b2e23",
+  themeColor: "#050816",
 };
 
 export default function RootLayout({
@@ -41,7 +41,7 @@ export default function RootLayout({
       lang="id"
       className={`${plusJakarta.variable} ${playfair.variable} h-full antialiased`}
     >
-      <body className="min-h-dvh bg-[#e9e3d7] text-[#143227]">{children}</body>
+      <body className="min-h-dvh bg-[#03050f] text-slate-50">{children}</body>
     </html>
   );
 }

@@ -23,7 +23,7 @@ export function EventSection({ invitation }: EventSectionProps) {
   return (
     <section
       id="acara"
-      className={`scroll-mt-4 rounded-[2rem] border ${theme.accentBorder} ${theme.cardBg} p-5 shadow-sm`}
+      className={`scroll-mt-14 rounded-[2rem] border ${theme.accentBorder} ${theme.cardBg} p-5 shadow-xl`}
     >
       <div className="text-center">
         <p className={`text-[11px] font-semibold tracking-[0.2em] uppercase ${theme.accentText}`}>
@@ -38,7 +38,7 @@ export function EventSection({ invitation }: EventSectionProps) {
         {invitation.schedules.map((schedule) => (
           <article
             key={`${schedule.title}-${schedule.startsAtIso}`}
-            className="flex flex-col justify-between rounded-3xl border border-black/10 bg-black/[0.02] p-5"
+            className="flex flex-col justify-between rounded-3xl border border-white/10 bg-white/5 p-5"
           >
             <div className="space-y-2 text-center">
               <h3 className={`font-serif text-lg font-semibold ${theme.textPrimary}`}>
@@ -64,7 +64,7 @@ export function EventSection({ invitation }: EventSectionProps) {
               href={schedule.mapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={`mt-4 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full ${theme.accentBg} px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition active:scale-[0.98] hover:opacity-95`}
+              className={`mt-4 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full ${theme.accentBg} px-4 py-2.5 text-xs font-bold shadow-md transition active:scale-[0.98] hover:opacity-95`}
             >
               <svg
                 aria-hidden="true"

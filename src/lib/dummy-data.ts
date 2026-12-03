@@ -14,7 +14,7 @@ export const PRIMARY_INVITATION_SLUG = "muhammad-hafidz-fahrurozi";
 export const HAFIDZ_INVITATION: InvitationConfig = {
   slug: PRIMARY_INVITATION_SLUG,
   eventType: "khitan",
-  themeId: "emerald-gold",
+  themeId: "cosmic-space",
   eventTitle: "Walimatul Khitan",
   people: [
     {

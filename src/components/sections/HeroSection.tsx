@@ -26,24 +26,24 @@ export function HeroSection({ invitation }: HeroSectionProps) {
   return (
     <section
       id="home"
-      className={`scroll-mt-4 rounded-[2rem] bg-gradient-to-b ${theme.coverGradient} px-5 py-9 text-center text-white shadow-xl`}
+      className={`scroll-mt-14 rounded-[2rem] border ${theme.accentBorder} ${theme.cardBg} px-5 py-8 text-center text-white shadow-2xl`}
     >
-      <p className="text-[11px] font-semibold tracking-[0.24em] uppercase text-amber-200">
+      <p className={`text-[11px] font-semibold tracking-[0.24em] uppercase ${theme.accentText}`}>
         {invitation.eventTitle ?? invitation.eventType}
       </p>
 
-      <h1 className="mt-3 font-serif text-[1.9rem] leading-tight font-semibold">
+      <h1 className="mt-3 font-serif text-[1.9rem] leading-tight font-semibold text-white">
         {displayNames}
       </h1>
 
       {primarySchedule && (
-        <p className="mt-2 inline-block rounded-full border border-white/15 bg-white/10 px-4 py-1 text-xs font-medium text-amber-100">
+        <p className="mt-2.5 inline-block rounded-full border border-amber-300/30 bg-amber-300/10 px-4 py-1 text-xs font-medium text-amber-200">
           {formatDateId(primarySchedule.startsAtIso)}
         </p>
       )}
 
       {invitation.openingPrayer && (
-        <p className="mt-5 text-[13px] leading-relaxed text-white/85">
+        <p className="mt-5 text-[13px] leading-relaxed text-slate-200">
           {invitation.openingPrayer}
         </p>
       )}

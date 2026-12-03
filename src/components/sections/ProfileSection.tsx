@@ -12,7 +12,7 @@ export function ProfileSection({ invitation }: ProfileSectionProps) {
   return (
     <section
       id="profil"
-      className={`scroll-mt-4 rounded-[2rem] border ${theme.accentBorder} ${theme.cardBg} p-5 shadow-sm`}
+      className={`scroll-mt-14 rounded-[2rem] border ${theme.accentBorder} ${theme.cardBg} p-5 shadow-xl`}
     >
       <div className="text-center">
         <p className={`text-[11px] font-semibold tracking-[0.2em] uppercase ${theme.accentText}`}>
@@ -27,9 +27,9 @@ export function ProfileSection({ invitation }: ProfileSectionProps) {
         {invitation.people.map((person) => (
           <article
             key={person.id}
-            className="flex flex-col items-center rounded-3xl border border-black/5 bg-black/[0.02] p-5 text-center"
+            className="flex flex-col items-center rounded-3xl border border-white/10 bg-white/5 p-5 text-center"
           >
-            <div className="relative aspect-[4/5] w-40 overflow-hidden rounded-t-full rounded-b-3xl border-2 border-[#d8c393] shadow-md">
+            <div className="relative aspect-[4/5] w-40 overflow-hidden rounded-t-full rounded-b-3xl border-2 border-amber-300/60 shadow-[0_0_24px_rgba(251,191,36,0.18)]">
               <Image
                 src={person.photoUrl}
                 alt={person.fullName}
@@ -41,7 +41,7 @@ export function ProfileSection({ invitation }: ProfileSectionProps) {
             <h3 className={`mt-4 font-serif text-xl leading-snug font-semibold ${theme.textPrimary}`}>
               {person.fullName}
             </h3>
-            <span className={`mt-1.5 inline-block rounded-full ${theme.badgeBg} px-3 py-0.5 text-xs font-semibold ${theme.textPrimary}`}>
+            <span className="mt-1.5 inline-block rounded-full border border-amber-300/30 bg-amber-300/15 px-3 py-0.5 text-xs font-semibold text-amber-200">
               {person.nickname}
             </span>
             {person.parentsNote && (

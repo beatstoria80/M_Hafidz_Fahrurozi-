@@ -52,7 +52,7 @@ export function RsvpForm({ slug, defaultName, themeId }: RsvpFormProps) {
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Nama Anda"
-          className="min-h-[46px] w-full rounded-2xl border border-black/15 bg-white px-4 py-2.5 text-base text-stone-900 focus:border-[#0f3d2e] focus:outline-none"
+          className="min-h-[46px] w-full rounded-2xl border border-white/15 bg-white/10 px-4 py-2.5 text-base text-white placeholder:text-slate-400 focus:border-amber-300 focus:outline-none"
         />
       </div>
 
@@ -74,8 +74,8 @@ export function RsvpForm({ slug, defaultName, themeId }: RsvpFormProps) {
               onClick={() => setStatus(option.value)}
               className={`min-h-[44px] rounded-2xl border px-2 py-2 text-xs font-semibold transition active:scale-[0.98] ${
                 status === option.value
-                  ? `${theme.accentBg} border-transparent text-white shadow-sm`
-                  : "border-black/15 bg-white text-stone-700 hover:bg-stone-50"
+                  ? `${theme.accentBg} border-transparent shadow-sm`
+                  : "border-white/15 bg-white/5 text-slate-200 hover:bg-white/10"
               }`}
             >
               {option.label}
@@ -96,25 +96,25 @@ export function RsvpForm({ slug, defaultName, themeId }: RsvpFormProps) {
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder="Tulis doa terbaik untuk ananda..."
-          className="w-full rounded-2xl border border-black/15 bg-white px-4 py-3 text-base text-stone-900 focus:border-[#0f3d2e] focus:outline-none"
+          className="w-full rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-base text-white placeholder:text-slate-400 focus:border-amber-300 focus:outline-none"
         />
       </div>
 
       <button
         type="submit"
         disabled={isPending}
-        className={`min-h-[48px] w-full rounded-full ${theme.accentBg} px-6 py-3 text-sm font-semibold text-white shadow-md transition active:scale-[0.98] hover:opacity-95 disabled:opacity-60`}
+        className={`min-h-[48px] w-full rounded-full ${theme.accentBg} px-6 py-3 text-sm font-bold shadow-lg transition active:scale-[0.98] hover:opacity-95 disabled:opacity-60`}
       >
         {isPending ? "Mengirim..." : "Kirim Konfirmasi & Ucapan"}
       </button>
 
       {result && result.ok && (
-        <p className="rounded-2xl bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800">
+        <p className="rounded-2xl border border-emerald-400/30 bg-emerald-500/15 px-4 py-3 text-xs font-medium text-emerald-200">
           Terima kasih! Konfirmasi dan ucapan Anda telah tersimpan.
         </p>
       )}
       {result && !result.ok && (
-        <p className="rounded-2xl bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800">
+        <p className="rounded-2xl border border-rose-400/30 bg-rose-500/15 px-4 py-3 text-xs font-medium text-rose-200">
           {result.error === "VALIDATION" && "Periksa kembali nama (2-60 karakter) dan pesan Anda."}
           {result.error === "RATE_LIMITED" && "Terlalu banyak percobaan. Silakan tunggu sebentar."}
           {result.error === "NOT_FOUND" && "Data undangan tidak ditemukan."}

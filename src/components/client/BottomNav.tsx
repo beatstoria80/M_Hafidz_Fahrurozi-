@@ -89,7 +89,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Navigasi bagian undangan"
-      className="fixed bottom-0 left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2 border-t border-black/10 bg-white/92 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-6px_24px_rgba(0,0,0,0.08)] backdrop-blur-lg"
+      className="fixed bottom-0 left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2 border-t border-white/15 bg-[#070b1d]/88 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_32px_rgba(0,0,0,0.45)] backdrop-blur-xl"
     >
       <ul className="grid grid-cols-5 gap-1 text-center">
         {NAV_ITEMS.map((item) => {
@@ -101,8 +101,8 @@ export function BottomNav() {
                 onClick={() => setActiveId(item.id)}
                 className={`flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1.5 text-[10px] font-semibold transition active:scale-95 ${
                   isActive
-                    ? "bg-[#0f3d2e] text-amber-200 shadow-sm"
-                    : "text-stone-600 hover:bg-stone-100"
+                    ? "bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 shadow-sm"
+                    : "text-slate-300 hover:bg-white/10"
                 }`}
               >
                 {item.icon}

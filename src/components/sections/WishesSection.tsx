@@ -13,15 +13,15 @@ interface WishesSectionProps {
 const STATUS_BADGE: Record<RsvpStatus, { readonly label: string; readonly className: string }> = {
   HADIR: {
     label: "Hadir",
-    className: "bg-emerald-100 text-emerald-800",
+    className: "border border-emerald-400/30 bg-emerald-500/15 text-emerald-200",
   },
   RAGU: {
     label: "Ragu",
-    className: "bg-amber-100 text-amber-800",
+    className: "border border-amber-400/30 bg-amber-500/15 text-amber-200",
   },
   TIDAK_HADIR: {
     label: "Tidak Hadir",
-    className: "bg-rose-100 text-rose-800",
+    className: "border border-rose-400/30 bg-rose-500/15 text-rose-200",
   },
 };
 
@@ -53,7 +53,7 @@ export function WishesSection({
   return (
     <section
       id="ucapan"
-      className={`scroll-mt-4 rounded-[2rem] border ${theme.accentBorder} ${theme.cardBg} p-5 shadow-sm`}
+      className={`scroll-mt-14 rounded-[2rem] border ${theme.accentBorder} ${theme.cardBg} p-5 shadow-xl`}
     >
       <div className="text-center">
         <p className={`text-[11px] font-semibold tracking-[0.2em] uppercase ${theme.accentText}`}>
@@ -66,7 +66,7 @@ export function WishesSection({
 
       <div className="mt-5 space-y-3">
         {summary.items.length === 0 ? (
-          <p className={`rounded-2xl border border-dashed border-black/15 p-5 text-center text-sm ${theme.textMuted}`}>
+          <p className={`rounded-2xl border border-dashed border-white/15 bg-white/5 p-5 text-center text-sm ${theme.textMuted}`}>
             Belum ada ucapan. Jadilah yang pertama mengirimkan doa untuk ananda.
           </p>
         ) : (
@@ -75,7 +75,7 @@ export function WishesSection({
             return (
               <article
                 key={item.id}
-                className="rounded-2xl border border-black/10 bg-black/[0.02] p-4"
+                className="rounded-2xl border border-white/10 bg-white/5 p-4"
               >
                 <div className="flex items-center justify-between gap-2">
                   <p className={`text-sm font-semibold ${theme.textPrimary}`}>
@@ -102,11 +102,11 @@ export function WishesSection({
       </div>
 
       {summary.totalPages > 1 && (
-        <div className="mt-5 flex items-center justify-between gap-2 text-xs font-medium">
+        <div className="mt-5 flex items-center justify-between gap-2 text-xs font-medium text-white">
           {summary.page > 1 ? (
             <Link
               href={buildPageHref(resolvedBasePath, summary.page - 1, guestName)}
-              className="inline-flex min-h-[44px] items-center rounded-full border border-black/15 px-4 py-2 hover:bg-black/5"
+              className="inline-flex min-h-[44px] items-center rounded-full border border-white/20 px-4 py-2 hover:bg-white/10"
             >
               Sebelumnya
             </Link>
@@ -119,7 +119,7 @@ export function WishesSection({
           {summary.page < summary.totalPages ? (
             <Link
               href={buildPageHref(resolvedBasePath, summary.page + 1, guestName)}
-              className="inline-flex min-h-[44px] items-center rounded-full border border-black/15 px-4 py-2 hover:bg-black/5"
+              className="inline-flex min-h-[44px] items-center rounded-full border border-white/20 px-4 py-2 hover:bg-white/10"
             >
               Berikutnya
             </Link>
@@ -130,7 +130,7 @@ export function WishesSection({
       )}
 
       {invitation.closingNote && (
-        <div className="mt-7 border-t border-black/10 pt-5 text-center">
+        <div className="mt-7 border-t border-white/15 pt-5 text-center">
           <p className={`text-xs leading-relaxed ${theme.textMuted}`}>
             {invitation.closingNote}
           </p>

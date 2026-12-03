@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { getInvitation, getRsvps } from "@/lib/invitation-repo";
 import { parseGuestName } from "@/lib/guest";
-import { getTheme } from "@/themes";
 import { Cover } from "@/components/client/Cover";
 import { BottomNav } from "@/components/client/BottomNav";
 import { HeroSection } from "@/components/sections/HeroSection";
@@ -34,13 +33,10 @@ export async function InvitationView({
   const rawPage = Array.isArray(wishesPage) ? wishesPage[0] : wishesPage;
   const currentPage = WishesPageSchema.parse(rawPage);
   const summary = await getRsvps(slug, currentPage, 6);
-  const theme = getTheme(inv.themeId);
 
   return (
     <Cover invitation={inv} guestName={guestName}>
-      <div
-        className={`mx-auto min-h-dvh w-full max-w-[430px] ${theme.pageBg} pt-[max(1rem,env(safe-area-inset-top))] pb-[calc(6rem+env(safe-area-inset-bottom))] shadow-2xl`}
-      >
+      <div className="mx-auto min-h-dvh w-full max-w-[430px] pt-[max(3.25rem,env(safe-area-inset-top))] pb-[calc(6rem+env(safe-area-inset-bottom))]">
         <main className="flex flex-col gap-5 px-4 py-3">
           <HeroSection invitation={inv} />
           <ProfileSection invitation={inv} />
