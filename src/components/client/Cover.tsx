@@ -194,7 +194,7 @@ export function Cover({ invitation, children }: CoverProps) {
       onWheel={handleWheel}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
-      className="relative mx-auto flex min-h-dvh w-full max-w-[430px] touch-none select-none flex-col justify-between overflow-hidden bg-[#050816] text-white shadow-2xl"
+      className="relative mx-auto flex min-h-dvh w-full max-w-[430px] touch-none select-none flex-col justify-between overflow-hidden bg-white text-[#191347] shadow-2xl"
     >
       <video
         ref={openingVideoRef}
@@ -207,20 +207,20 @@ export function Cover({ invitation, children }: CoverProps) {
         className="absolute inset-0 h-full w-full object-cover"
       />
 
-      {/* Top centered name with wide balanced kerning */}
+      {/* Top centered name with wide balanced kerning & high contrast on white video background */}
       <header
-        className={`relative z-10 flex w-full justify-center px-6 pt-[max(2rem,env(safe-area-inset-top))] transition-opacity duration-500 ${
+        className={`relative z-10 flex w-full justify-center px-5 pt-[max(2.25rem,env(safe-area-inset-top))] transition-opacity duration-500 ${
           phase === "launching" ? "opacity-0" : "opacity-100"
         }`}
       >
-        <h1 className="w-full text-center font-serif text-[13px] leading-relaxed font-medium tracking-[0.26em] uppercase text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)] sm:text-sm">
+        <h1 className="w-full text-balance text-center font-serif text-lg leading-snug font-semibold tracking-[0.15em] uppercase text-[#191347] sm:text-xl">
           {displayNames}
         </h1>
       </header>
 
       {/* Bottom animated upward chevron icon only */}
       <div
-        className={`relative z-10 flex w-full justify-center pb-[max(2.25rem,env(safe-area-inset-bottom))] transition-opacity duration-300 ${
+        className={`relative z-10 flex w-full justify-center pb-[max(2rem,env(safe-area-inset-bottom))] transition-opacity duration-300 ${
           phase === "launching" ? "pointer-events-none opacity-0" : "opacity-100"
         }`}
       >
@@ -228,17 +228,17 @@ export function Cover({ invitation, children }: CoverProps) {
           type="button"
           onClick={triggerLaunch}
           aria-label="Scroll ke atas untuk melanjutkan"
-          className="flex min-h-[56px] min-w-[56px] flex-col items-center justify-center rounded-full text-white/95 drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)] focus:outline-none"
+          className="flex min-h-[56px] min-w-[56px] flex-col items-center justify-center rounded-full text-[#191347] focus:outline-none"
         >
           <svg
             aria-hidden="true"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="2.4"
+            strokeWidth="2.6"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="animate-chevron-rise h-6 w-6"
+            className="animate-chevron-rise h-7 w-7"
           >
             <path d="M6 15l6-6 6 6" />
           </svg>
@@ -247,10 +247,10 @@ export function Cover({ invitation, children }: CoverProps) {
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="2.2"
+            strokeWidth="2.4"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="animate-chevron-rise-delayed -mt-3 h-6 w-6 text-white/75"
+            className="animate-chevron-rise-delayed -mt-3.5 h-7 w-7 text-[#191347]/60"
           >
             <path d="M6 15l6-6 6 6" />
           </svg>
