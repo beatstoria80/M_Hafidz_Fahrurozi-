@@ -31,27 +31,6 @@ const NAV_ITEMS: readonly NavItem[] = [
     ),
   },
   {
-    id: "profil",
-    label: "Profil",
-    icon: (
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="h-[18px] w-[18px]"
-      >
-        <circle cx="12" cy="10.5" r="6.5" />
-        <rect x="7.5" y="7.5" width="9" height="5" rx="2.5" />
-        <path d="M4 10.5h1.5M18.5 10.5H20" />
-        <path d="M6 20.5c1.5-2.2 3.6-3.3 6-3.3s4.5 1.1 6 3.3" />
-      </svg>
-    ),
-  },
-  {
     id: "acara",
     label: "Acara",
     icon: (
@@ -146,7 +125,7 @@ export function BottomNav() {
       aria-label="Navigasi bagian undangan"
       className="fixed bottom-0 left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2 border-t border-white/10 bg-[#07051a]/55 px-1.5 pt-1 pb-[max(0.4rem,env(safe-area-inset-bottom))] backdrop-blur-md"
     >
-      <ul className="grid grid-cols-5 gap-1 text-center">
+      <ul className="grid grid-cols-4 gap-1 text-center">
         {NAV_ITEMS.map((item) => {
           const isActive = activeId === item.id;
           return (

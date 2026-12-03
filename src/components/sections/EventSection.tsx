@@ -1,6 +1,7 @@
 import type { InvitationConfig } from "@/lib/invitation";
 import { getTheme } from "@/themes";
 import { AstronautVideo } from "@/components/client/AstronautVideo";
+import { MapsModalButton } from "@/components/client/MapsModalButton";
 
 interface EventSectionProps {
   readonly invitation: InvitationConfig;
@@ -24,64 +25,61 @@ export function EventSection({ invitation }: EventSectionProps) {
   return (
     <section
       id="acara"
-      className="relative scroll-mt-14 overflow-visible px-1 py-6"
+      className="relative flex min-h-[360px] scroll-mt-12 items-center overflow-visible px-1 py-6 sm:min-h-[400px]"
     >
-      <AstronautVideo className="pointer-events-none absolute -top-2 -bottom-2 -left-4 w-[70%] sm:-left-3 sm:w-[68%]" />
+      <AstronautVideo className="pointer-events-none absolute -top-6 -bottom-6 -left-6 w-[76%] scale-[1.08] sm:-left-4 sm:w-[74%]" />
 
-      <div className="relative z-10 ml-auto flex w-[58%] flex-col items-end text-right sm:w-[56%]">
+      <div className="relative z-10 ml-auto flex w-[56%] flex-col items-end text-right sm:w-[55%]">
         <p
           className={`text-xs font-bold tracking-[0.22em] uppercase drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] ${theme.accentText}`}
         >
           Acara
         </p>
 
-        <div className="mt-3 flex w-full flex-col gap-5">
+        <div className="mt-2.5 flex w-full flex-col gap-5">
           {invitation.schedules.map((schedule) => (
             <article
               key={`${schedule.title}-${schedule.startsAtIso}`}
-              className="flex flex-col items-end space-y-1.5 text-right"
+              className="flex flex-col items-end space-y-2.5 text-right"
             >
               <h2
                 className={`font-serif text-xl leading-tight font-semibold drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)] sm:text-2xl ${theme.textPrimary}`}
               >
                 {schedule.title}
               </h2>
-              <p className="font-serif text-sm font-medium text-amber-200 drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] sm:text-base">
-                {formatScheduleDate(schedule.startsAtIso)}
-              </p>
-              <p className="text-xs font-semibold text-white/95 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] sm:text-sm">
-                {schedule.timeLabel}
-              </p>
-              <div className="pt-1">
-                <p
-                  className={`text-xs font-bold drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] sm:text-sm ${theme.textPrimary}`}
-                >
-                  {schedule.venueName}
+
+              <div className="space-y-0.5">
+                <p className="text-[10px] font-bold tracking-[0.16em] uppercase text-amber-300 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+                  Hari / Tanggal
                 </p>
-                <p className="mt-0.5 text-xs font-medium text-white/85 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+                <p className="font-serif text-sm font-medium text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)] sm:text-base">
+                  {formatScheduleDate(schedule.startsAtIso)}
+                </p>
+              </div>
+
+              <div className="space-y-0.5">
+                <p className="text-[10px] font-bold tracking-[0.16em] uppercase text-amber-300 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+                  Waktu
+                </p>
+                <p className="text-xs font-semibold text-white/95 drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)] sm:text-sm">
+                  {schedule.timeLabel}
+                </p>
+              </div>
+
+              <div className="space-y-0.5">
+                <p className="text-[10px] font-bold tracking-[0.16em] uppercase text-amber-300 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+                  Tempat
+                </p>
+                <p className="text-xs leading-snug font-medium text-white/90 drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)] sm:text-sm">
                   {schedule.address}
                 </p>
               </div>
 
-              <a
-                href={schedule.mapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`mt-2 inline-flex min-h-[42px] items-center justify-center gap-2 rounded-full ${theme.accentBg} px-5 py-2 text-xs font-bold shadow-lg transition active:scale-[0.98] hover:opacity-95`}
-              >
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  className="h-4 w-4"
-                >
-                  <path d="M12 21s-6-5.7-6-10a6 6 0 1 1 12 0c0 4.3-6 10-6 10z" />
-                  <circle cx="12" cy="11" r="2.2" />
-                </svg>
-                <span>Buka Peta</span>
-              </a>
+              <MapsModalButton
+                mapsUrl={schedule.mapsUrl}
+                address={schedule.address}
+                accentClassName={theme.accentBg}
+              />
             </article>
           ))}
         </div>

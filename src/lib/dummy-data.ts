@@ -28,11 +28,11 @@ export const HAFIDZ_INVITATION: InvitationConfig = {
   schedules: [
     {
       title: "Walimatul Khitan",
-      startsAtIso: "2026-12-20T09:00:00+07:00",
-      timeLabel: "09.00 WIB - Selesai",
+      startsAtIso: "2026-12-20T10:00:00+07:00",
+      timeLabel: "10:00 WIB s.d. selesai",
       venueName: "Lokasi Acara",
-      address: "Alamat lengkap menyusul.",
-      mapsUrl: "https://maps.google.com/?q=-6.200000,106.816666",
+      address: "Jln. Raya Tanjungsari No. 195, samping Tahu Yunyun",
+      mapsUrl: "https://maps.app.goo.gl/M6mCSoXMKFS4D83b8?g_st=aw",
     },
   ],
   gallery: [
