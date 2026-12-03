@@ -1,0 +1,110 @@
+"use client";
+
+import Image from "next/image";
+import { useEffect, useState } from "react";
+
+interface LightboxProps {
+  readonly images: readonly string[];
+  readonly altPrefix: string;
+}
+
+export function Lightbox({ images, altPrefix }: LightboxProps) {
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (activeIndex === null) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setActiveIndex(null);
+      else if (event.key === "ArrowRight") {
+        setActiveIndex((prev) =>
+          prev === null ? null : (prev + 1) % images.length
+        );
+      } else if (event.key === "ArrowLeft") {
+        setActiveIndex((prev) =>
+          prev === null ? null : (prev - 1 + images.length) % images.length
+        );
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeIndex, images.length]);
+
+  if (images.length === 0) return null;
+
+  return (
+    <>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
+        {images.map((src, index) => (
+          <button
+            key={`${src}-${index}`}
+            type="button"
+            onClick={() => setActiveIndex(index)}
+            className="group relative aspect-[4/3] overflow-hidden rounded-2xl border border-black/10 bg-black/5 focus:outline-none focus:ring-2 focus:ring-amber-500"
+          >
+            <Image
+              src={src}
+              alt={`${altPrefix} ${index + 1}`}
+              fill
+              unoptimized
+              className="object-cover transition duration-300 group-hover:scale-105"
+            />
+          </button>
+        ))}
+      </div>
+
+      {activeIndex !== null && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Pratinjau galeri foto"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+          onClick={() => setActiveIndex(null)}
+        >
+          <div
+            className="relative flex w-full max-w-2xl flex-col items-center gap-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-black">
+              <Image
+                src={images[activeIndex]}
+                alt={`${altPrefix} ${activeIndex + 1}`}
+                fill
+                unoptimized
+                className="object-contain"
+              />
+            </div>
+
+            <div className="flex items-center gap-3 text-sm text-white">
+              <button
+                type="button"
+                onClick={() =>
+                  setActiveIndex((activeIndex - 1 + images.length) % images.length)
+                }
+                className="rounded-full border border-white/25 px-4 py-1.5 hover:bg-white/10"
+              >
+                Sebelumnya
+              </button>
+              <span className="tabular-nums text-white/80">
+                {activeIndex + 1} / {images.length}
+              </span>
+              <button
+                type="button"
+                onClick={() => setActiveIndex((activeIndex + 1) % images.length)}
+                className="rounded-full border border-white/25 px-4 py-1.5 hover:bg-white/10"
+              >
+                Berikutnya
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveIndex(null)}
+                className="rounded-full bg-white px-4 py-1.5 font-medium text-black hover:bg-white/90"
+              >
+                Tutup
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

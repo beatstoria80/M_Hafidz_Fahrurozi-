@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Galeri dummy 4">
+  <defs>
+    <linearGradient id="g4" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1c3b34" />
+      <stop offset="100%" stop-color="#0f2924" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#g4)" />
+  <circle cx="400" cy="300" r="165" fill="none" stroke="#d4af37" stroke-width="2" stroke-dasharray="10 8" stroke-opacity="0.75" />
+  <text x="400" y="308" text-anchor="middle" font-family="Georgia, serif" font-size="28" fill="#f3e8d2">Kenangan Indah 04</text>
+</svg>

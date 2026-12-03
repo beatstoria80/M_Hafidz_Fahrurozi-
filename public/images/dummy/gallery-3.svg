@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Galeri dummy 3">
+  <defs>
+    <linearGradient id="g3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3b2f2f" />
+      <stop offset="100%" stop-color="#6b4f3a" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#g3)" />
+  <polygon points="400,110 560,290 400,470 240,290" fill="none" stroke="#f5d08a" stroke-width="2.5" stroke-opacity="0.7" />
+  <text x="400" y="300" text-anchor="middle" font-family="Georgia, serif" font-size="28" fill="#fef3c7">Doa Bersama 03</text>
+</svg>

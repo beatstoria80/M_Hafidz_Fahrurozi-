@@ -1,0 +1,31 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Invitation {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  eventType String
+  themeId   String
+  config    Json
+  noindex   Boolean  @default(true)
+  rsvps     Rsvp[]
+  createdAt DateTime @default(now())
+}
+
+model Rsvp {
+  id         String     @id @default(cuid())
+  slug       String
+  invitation Invitation @relation(fields: [slug], references: [slug])
+  name       String
+  status     String
+  message    String?
+  createdAt  DateTime   @default(now())
+
+  @@index([slug, createdAt])
+}
