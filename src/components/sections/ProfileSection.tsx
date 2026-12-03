@@ -12,28 +12,24 @@ export function ProfileSection({ invitation }: ProfileSectionProps) {
   return (
     <section
       id="profil"
-      className={`rounded-3xl border ${theme.accentBorder} ${theme.cardBg} p-6 shadow-sm sm:p-8`}
+      className={`scroll-mt-4 rounded-[2rem] border ${theme.accentBorder} ${theme.cardBg} p-5 shadow-sm`}
     >
       <div className="text-center">
-        <p className={`text-xs font-semibold tracking-[0.2em] uppercase ${theme.accentText}`}>
+        <p className={`text-[11px] font-semibold tracking-[0.2em] uppercase ${theme.accentText}`}>
           Profil
         </p>
         <h2 className={`mt-1 font-serif text-2xl font-semibold ${theme.textPrimary}`}>
-          {invitation.people.length > 1 ? "Tokoh Utama" : "Yang Berbahagia"}
+          {invitation.people.length > 1 ? "Tokoh Utama" : "Ananda Tercinta"}
         </h2>
       </div>
 
-      <div
-        className={`mt-6 grid gap-6 ${
-          invitation.people.length > 1 ? "sm:grid-cols-2" : "mx-auto max-w-sm"
-        }`}
-      >
+      <div className="mt-5 grid grid-cols-1 gap-4">
         {invitation.people.map((person) => (
           <article
             key={person.id}
-            className="flex flex-col items-center rounded-2xl border border-black/5 bg-black/[0.02] p-5 text-center"
+            className="flex flex-col items-center rounded-3xl border border-black/5 bg-black/[0.02] p-5 text-center"
           >
-            <div className="relative h-44 w-36 overflow-hidden rounded-2xl border border-black/10">
+            <div className="relative aspect-[4/5] w-40 overflow-hidden rounded-t-full rounded-b-3xl border-2 border-[#d8c393] shadow-md">
               <Image
                 src={person.photoUrl}
                 alt={person.fullName}
@@ -42,14 +38,14 @@ export function ProfileSection({ invitation }: ProfileSectionProps) {
                 className="object-cover"
               />
             </div>
-            <h3 className={`mt-4 font-serif text-xl font-semibold ${theme.textPrimary}`}>
+            <h3 className={`mt-4 font-serif text-xl leading-snug font-semibold ${theme.textPrimary}`}>
               {person.fullName}
             </h3>
-            <p className={`text-xs font-medium ${theme.accentText}`}>
-              ({person.nickname})
-            </p>
+            <span className={`mt-1.5 inline-block rounded-full ${theme.badgeBg} px-3 py-0.5 text-xs font-semibold ${theme.textPrimary}`}>
+              {person.nickname}
+            </span>
             {person.parentsNote && (
-              <p className={`mt-2 text-sm leading-relaxed ${theme.textMuted}`}>
+              <p className={`mt-2.5 text-sm leading-relaxed ${theme.textMuted}`}>
                 {person.parentsNote}
               </p>
             )}

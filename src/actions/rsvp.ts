@@ -50,6 +50,7 @@ export async function submitRsvp(formData: FormData): Promise<RsvpResult> {
       message: parsed.data.message ?? null,
       createdAt: new Date(),
     });
+    revalidatePath("/");
     revalidatePath(`/${parsed.data.slug}`);
     return { ok: true };
   }
@@ -69,6 +70,7 @@ export async function submitRsvp(formData: FormData): Promise<RsvpResult> {
         message: parsed.data.message ?? null,
       },
     });
+    revalidatePath("/");
     revalidatePath(`/${parsed.data.slug}`);
     return { ok: true };
   } catch {

@@ -14,10 +14,10 @@ export function GallerySection({ invitation }: GallerySectionProps) {
   return (
     <section
       id="galeri"
-      className={`rounded-3xl border ${theme.accentBorder} ${theme.cardBg} p-6 shadow-sm sm:p-8`}
+      className={`scroll-mt-4 rounded-[2rem] border ${theme.accentBorder} ${theme.cardBg} p-5 shadow-sm`}
     >
-      <div className="mb-6 text-center">
-        <p className={`text-xs font-semibold tracking-[0.2em] uppercase ${theme.accentText}`}>
+      <div className="mb-5 text-center">
+        <p className={`text-[11px] font-semibold tracking-[0.2em] uppercase ${theme.accentText}`}>
           Galeri
         </p>
         <h2 className={`mt-1 font-serif text-2xl font-semibold ${theme.textPrimary}`}>

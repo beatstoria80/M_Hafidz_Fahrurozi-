@@ -26,30 +26,30 @@ export function HeroSection({ invitation }: HeroSectionProps) {
   return (
     <section
       id="home"
-      className={`rounded-3xl bg-gradient-to-b ${theme.coverGradient} px-6 py-12 text-center text-white shadow-xl sm:px-10`}
+      className={`scroll-mt-4 rounded-[2rem] bg-gradient-to-b ${theme.coverGradient} px-5 py-9 text-center text-white shadow-xl`}
     >
-      <p className="text-xs font-semibold tracking-[0.25em] uppercase text-amber-200">
+      <p className="text-[11px] font-semibold tracking-[0.24em] uppercase text-amber-200">
         {invitation.eventTitle ?? invitation.eventType}
       </p>
 
-      <h1 className="mt-3 font-serif text-3xl leading-tight font-semibold sm:text-4xl">
+      <h1 className="mt-3 font-serif text-[1.9rem] leading-tight font-semibold">
         {displayNames}
       </h1>
 
       {primarySchedule && (
-        <p className="mt-2 text-sm text-white/85">
+        <p className="mt-2 inline-block rounded-full border border-white/15 bg-white/10 px-4 py-1 text-xs font-medium text-amber-100">
           {formatDateId(primarySchedule.startsAtIso)}
         </p>
       )}
 
       {invitation.openingPrayer && (
-        <p className="mx-auto mt-6 max-w-lg text-sm leading-relaxed text-white/85">
+        <p className="mt-5 text-[13px] leading-relaxed text-white/85">
           {invitation.openingPrayer}
         </p>
       )}
 
       {primarySchedule && (
-        <div className="mx-auto mt-8 max-w-sm">
+        <div className="mt-6">
           <Countdown targetIso={primarySchedule.startsAtIso} />
         </div>
       )}

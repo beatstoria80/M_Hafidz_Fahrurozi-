@@ -7,6 +7,7 @@ interface WishesSectionProps {
   readonly invitation: InvitationConfig;
   readonly summary: RsvpSummary;
   readonly guestName: string | null;
+  readonly basePath?: string;
 }
 
 const STATUS_BADGE: Record<RsvpStatus, { readonly label: string; readonly className: string }> = {
@@ -33,27 +34,29 @@ function formatCreatedAt(date: Date): string {
   }).format(date);
 }
 
-function buildPageHref(slug: string, page: number, guestName: string | null): string {
+function buildPageHref(basePath: string, page: number, guestName: string | null): string {
   const params = new URLSearchParams();
   if (guestName) params.set("to", guestName);
   params.set("wishesPage", String(page));
-  return `/${slug}?${params.toString()}#ucapan`;
+  return `${basePath}?${params.toString()}#ucapan`;
 }
 
 export function WishesSection({
   invitation,
   summary,
   guestName,
+  basePath,
 }: WishesSectionProps) {
   const theme = getTheme(invitation.themeId);
+  const resolvedBasePath = basePath ?? `/${invitation.slug}`;
 
   return (
     <section
       id="ucapan"
-      className={`rounded-3xl border ${theme.accentBorder} ${theme.cardBg} p-6 shadow-sm sm:p-8`}
+      className={`scroll-mt-4 rounded-[2rem] border ${theme.accentBorder} ${theme.cardBg} p-5 shadow-sm`}
     >
       <div className="text-center">
-        <p className={`text-xs font-semibold tracking-[0.2em] uppercase ${theme.accentText}`}>
+        <p className={`text-[11px] font-semibold tracking-[0.2em] uppercase ${theme.accentText}`}>
           Doa & Harapan
         </p>
         <h2 className={`mt-1 font-serif text-2xl font-semibold ${theme.textPrimary}`}>
@@ -61,10 +64,10 @@ export function WishesSection({
         </h2>
       </div>
 
-      <div className="mt-6 space-y-3">
+      <div className="mt-5 space-y-3">
         {summary.items.length === 0 ? (
-          <p className={`text-center text-sm ${theme.textMuted}`}>
-            Belum ada ucapan. Jadilah yang pertama mengirimkan doa.
+          <p className={`rounded-2xl border border-dashed border-black/15 p-5 text-center text-sm ${theme.textMuted}`}>
+            Belum ada ucapan. Jadilah yang pertama mengirimkan doa untuk ananda.
           </p>
         ) : (
           summary.items.map((item) => {
@@ -99,11 +102,11 @@ export function WishesSection({
       </div>
 
       {summary.totalPages > 1 && (
-        <div className="mt-5 flex items-center justify-between text-xs font-medium">
+        <div className="mt-5 flex items-center justify-between gap-2 text-xs font-medium">
           {summary.page > 1 ? (
             <Link
-              href={buildPageHref(invitation.slug, summary.page - 1, guestName)}
-              className="rounded-full border border-black/15 px-4 py-1.5 hover:bg-black/5"
+              href={buildPageHref(resolvedBasePath, summary.page - 1, guestName)}
+              className="inline-flex min-h-[44px] items-center rounded-full border border-black/15 px-4 py-2 hover:bg-black/5"
             >
               Sebelumnya
             </Link>
@@ -115,8 +118,8 @@ export function WishesSection({
           </span>
           {summary.page < summary.totalPages ? (
             <Link
-              href={buildPageHref(invitation.slug, summary.page + 1, guestName)}
-              className="rounded-full border border-black/15 px-4 py-1.5 hover:bg-black/5"
+              href={buildPageHref(resolvedBasePath, summary.page + 1, guestName)}
+              className="inline-flex min-h-[44px] items-center rounded-full border border-black/15 px-4 py-2 hover:bg-black/5"
             >
               Berikutnya
             </Link>
@@ -127,8 +130,8 @@ export function WishesSection({
       )}
 
       {invitation.closingNote && (
-        <div className="mt-8 border-t border-black/10 pt-6 text-center">
-          <p className={`text-sm leading-relaxed ${theme.textMuted}`}>
+        <div className="mt-7 border-t border-black/10 pt-5 text-center">
+          <p className={`text-xs leading-relaxed ${theme.textMuted}`}>
             {invitation.closingNote}
           </p>
         </div>

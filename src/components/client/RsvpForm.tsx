@@ -38,8 +38,8 @@ export function RsvpForm({ slug, defaultName, themeId }: RsvpFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <label htmlFor="rsvp-name" className={`mb-1 block text-xs font-semibold uppercase ${theme.textMuted}`}>
-          Nama Lengkap
+        <label htmlFor="rsvp-name" className={`mb-1.5 block text-xs font-semibold uppercase ${theme.textMuted}`}>
+          Nama Tamu
         </label>
         <input
           id="rsvp-name"
@@ -48,10 +48,11 @@ export function RsvpForm({ slug, defaultName, themeId }: RsvpFormProps) {
           required
           minLength={2}
           maxLength={60}
+          autoComplete="name"
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Nama Anda"
-          className="w-full rounded-xl border border-black/15 bg-white px-4 py-2.5 text-sm text-stone-900 focus:border-stone-500 focus:outline-none"
+          className="min-h-[46px] w-full rounded-2xl border border-black/15 bg-white px-4 py-2.5 text-base text-stone-900 focus:border-[#0f3d2e] focus:outline-none"
         />
       </div>
 
@@ -71,9 +72,9 @@ export function RsvpForm({ slug, defaultName, themeId }: RsvpFormProps) {
               key={option.value}
               type="button"
               onClick={() => setStatus(option.value)}
-              className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+              className={`min-h-[44px] rounded-2xl border px-2 py-2 text-xs font-semibold transition active:scale-[0.98] ${
                 status === option.value
-                  ? `${theme.accentBg} border-transparent text-white`
+                  ? `${theme.accentBg} border-transparent text-white shadow-sm`
                   : "border-black/15 bg-white text-stone-700 hover:bg-stone-50"
               }`}
             >
@@ -84,7 +85,7 @@ export function RsvpForm({ slug, defaultName, themeId }: RsvpFormProps) {
       </div>
 
       <div>
-        <label htmlFor="rsvp-message" className={`mb-1 block text-xs font-semibold uppercase ${theme.textMuted}`}>
+        <label htmlFor="rsvp-message" className={`mb-1.5 block text-xs font-semibold uppercase ${theme.textMuted}`}>
           Ucapan & Doa
         </label>
         <textarea
@@ -94,26 +95,26 @@ export function RsvpForm({ slug, defaultName, themeId }: RsvpFormProps) {
           maxLength={500}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          placeholder="Tulis doa atau ucapan hangat..."
-          className="w-full rounded-xl border border-black/15 bg-white px-4 py-2.5 text-sm text-stone-900 focus:border-stone-500 focus:outline-none"
+          placeholder="Tulis doa terbaik untuk ananda..."
+          className="w-full rounded-2xl border border-black/15 bg-white px-4 py-3 text-base text-stone-900 focus:border-[#0f3d2e] focus:outline-none"
         />
       </div>
 
       <button
         type="submit"
         disabled={isPending}
-        className={`w-full rounded-full ${theme.accentBg} px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60`}
+        className={`min-h-[48px] w-full rounded-full ${theme.accentBg} px-6 py-3 text-sm font-semibold text-white shadow-md transition active:scale-[0.98] hover:opacity-95 disabled:opacity-60`}
       >
         {isPending ? "Mengirim..." : "Kirim Konfirmasi & Ucapan"}
       </button>
 
       {result && result.ok && (
-        <p className="rounded-xl bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800">
+        <p className="rounded-2xl bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800">
           Terima kasih! Konfirmasi dan ucapan Anda telah tersimpan.
         </p>
       )}
       {result && !result.ok && (
-        <p className="rounded-xl bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-800">
+        <p className="rounded-2xl bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800">
           {result.error === "VALIDATION" && "Periksa kembali nama (2-60 karakter) dan pesan Anda."}
           {result.error === "RATE_LIMITED" && "Terlalu banyak percobaan. Silakan tunggu sebentar."}
           {result.error === "NOT_FOUND" && "Data undangan tidak ditemukan."}

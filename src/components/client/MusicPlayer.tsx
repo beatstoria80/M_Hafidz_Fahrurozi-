@@ -43,7 +43,7 @@ export function MusicPlayer({ musicUrl, autoStart = false }: MusicPlayerProps) {
         type="button"
         onClick={togglePlayback}
         aria-label={isPlaying ? "Matikan musik latar" : "Putar musik latar"}
-        className="fixed right-4 bottom-20 z-40 flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-black/75 text-xs font-semibold text-white shadow-lg backdrop-blur transition hover:scale-105"
+        className="fixed right-4 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-40 flex h-11 w-11 items-center justify-center rounded-full border border-amber-200/40 bg-[#0f3d2e]/90 text-xs font-semibold text-amber-200 shadow-lg backdrop-blur transition active:scale-95"
       >
         {isPlaying ? "🔊" : "🔇"}
       </button>

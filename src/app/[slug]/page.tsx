@@ -1,18 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { z } from "zod";
-import { getInvitation, getRsvps } from "@/lib/invitation-repo";
-import { parseGuestName } from "@/lib/guest";
-import { getTheme } from "@/themes";
-import { Cover } from "@/components/client/Cover";
-import { BottomNav } from "@/components/client/BottomNav";
-import { HeroSection } from "@/components/sections/HeroSection";
-import { ProfileSection } from "@/components/sections/ProfileSection";
-import { EventSection } from "@/components/sections/EventSection";
-import { GallerySection } from "@/components/sections/GallerySection";
-import { RsvpSection } from "@/components/sections/RsvpSection";
-import { WishesSection } from "@/components/sections/WishesSection";
+import { getInvitation } from "@/lib/invitation-repo";
+import { InvitationView } from "@/components/sections/InvitationView";
 import InvitationLoading from "@/app/[slug]/loading";
 
 interface PageProps {
@@ -22,8 +11,6 @@ interface PageProps {
     wishesPage?: string | string[];
   }>;
 }
-
-const WishesPageSchema = z.coerce.number().int().min(1).max(1000).catch(1);
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
@@ -45,44 +32,23 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-async function InvitationContent({ params, searchParams }: PageProps) {
+async function SlugContent({ params, searchParams }: PageProps) {
   const { slug } = await params;
   const { to, wishesPage } = await searchParams;
-
-  const inv = await getInvitation(slug);
-  if (!inv) notFound();
-
-  const guestName = parseGuestName(to);
-  const rawPage = Array.isArray(wishesPage) ? wishesPage[0] : wishesPage;
-  const currentPage = WishesPageSchema.parse(rawPage);
-  const summary = await getRsvps(slug, currentPage, 6);
-  const theme = getTheme(inv.themeId);
-
   return (
-    <Cover invitation={inv} guestName={guestName}>
-      <div className={`min-h-dvh ${theme.pageBg} pb-24`}>
-        <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-10">
-          <HeroSection invitation={inv} />
-          <ProfileSection invitation={inv} />
-          <EventSection invitation={inv} />
-          <GallerySection invitation={inv} />
-          <RsvpSection invitation={inv} guestName={guestName} summary={summary} />
-          <WishesSection
-            invitation={inv}
-            summary={summary}
-            guestName={guestName}
-          />
-        </main>
-        <BottomNav />
-      </div>
-    </Cover>
+    <InvitationView
+      slug={slug}
+      to={to}
+      wishesPage={wishesPage}
+      basePath={`/${slug}`}
+    />
   );
 }
 
 export default function InvitationPage(props: PageProps) {
   return (
     <Suspense fallback={<InvitationLoading />}>
-      <InvitationContent {...props} />
+      <SlugContent {...props} />
     </Suspense>
   );
 }

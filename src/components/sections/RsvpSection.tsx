@@ -19,10 +19,10 @@ export function RsvpSection({
   return (
     <section
       id="rsvp"
-      className={`rounded-3xl border ${theme.accentBorder} ${theme.cardBg} p-6 shadow-sm sm:p-8`}
+      className={`scroll-mt-4 rounded-[2rem] border ${theme.accentBorder} ${theme.cardBg} p-5 shadow-sm`}
     >
       <div className="text-center">
-        <p className={`text-xs font-semibold tracking-[0.2em] uppercase ${theme.accentText}`}>
+        <p className={`text-[11px] font-semibold tracking-[0.2em] uppercase ${theme.accentText}`}>
           RSVP
         </p>
         <h2 className={`mt-1 font-serif text-2xl font-semibold ${theme.textPrimary}`}>
@@ -30,7 +30,7 @@ export function RsvpSection({
         </h2>
       </div>
 
-      <div className="mt-5 grid grid-cols-3 gap-2 text-center">
+      <div className="mt-4 grid grid-cols-3 gap-2 text-center">
         <div className={`rounded-2xl ${theme.badgeBg} p-3`}>
           <p className="text-lg font-bold text-emerald-800 tabular-nums">
             {summary.counts.hadir}
@@ -51,7 +51,7 @@ export function RsvpSection({
         </div>
       </div>
 
-      <div className="mt-6">
+      <div className="mt-5">
         <RsvpForm
           slug={invitation.slug}
           defaultName={guestName}
