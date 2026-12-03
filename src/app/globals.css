@@ -51,3 +51,49 @@ body {
 .animate-chevron-rise-delayed {
   animation: chevron-rise 1.6s ease-in-out 0.45s infinite;
 }
+
+@keyframes opening-title-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes opening-title-float {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+    background-position: 0% 50%;
+  }
+  50% {
+    transform: translateY(-4px) scale(1.04);
+    background-position: 100% 50%;
+  }
+}
+
+.animate-opening-title {
+  background-size: 220% auto;
+  animation:
+    opening-title-enter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both,
+    opening-title-float 3.4s ease-in-out 0.65s infinite;
+}
+
+@keyframes hero-title-float {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-3px) scale(1.03);
+  }
+}
+
+.animate-hero-title {
+  animation:
+    opening-title-enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) both,
+    hero-title-float 4s ease-in-out 0.7s infinite;
+}

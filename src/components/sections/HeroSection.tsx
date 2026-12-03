@@ -35,7 +35,7 @@ export function HeroSection({ invitation, guestName }: HeroSectionProps) {
         {invitation.eventTitle ?? invitation.eventType}
       </p>
 
-      <h1 className="mt-3 font-serif text-4xl leading-tight font-semibold tracking-wide text-white drop-shadow-[0_3px_14px_rgba(0,0,0,0.9)]">
+      <h1 className="animate-hero-title mt-3 font-serif text-[2.5rem] leading-[1.12] font-bold tracking-wide text-white drop-shadow-[0_3px_14px_rgba(0,0,0,0.9)]">
         {displayNames}
       </h1>
 

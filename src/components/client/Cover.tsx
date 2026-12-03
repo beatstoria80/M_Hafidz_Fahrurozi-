@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import {
   useCallback,
   useEffect,
@@ -17,6 +18,7 @@ type StagePhase = "idle" | "launching" | "opened";
 const LOOP_START_SEC = 1.0;
 const LOOP_END_SEC = 5.0;
 const LAUNCH_START_SEC = 5.0;
+const OPENING_FALLBACK_IMAGE = "/Bocah%20dan%20Robot%20Mecha%20Raksasa.png";
 
 interface CoverProps {
   readonly invitation: InvitationConfig;
@@ -26,6 +28,7 @@ interface CoverProps {
 
 export function Cover({ invitation, children }: CoverProps) {
   const [phase, setPhase] = useState<StagePhase>("idle");
+  const [isOpeningVideoReady, setIsOpeningVideoReady] = useState<boolean>(false);
   const openingVideoRef = useRef<HTMLVideoElement | null>(null);
   const touchStartYRef = useRef<number | null>(null);
 
@@ -47,6 +50,7 @@ export function Cover({ invitation, children }: CoverProps) {
   }, [phase]);
 
   const replayIntro = useCallback(() => {
+    setIsOpeningVideoReady(false);
     setPhase("idle");
     window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
@@ -70,11 +74,18 @@ export function Cover({ invitation, children }: CoverProps) {
       video.addEventListener("loadedmetadata", ensureLoopStart, { once: true });
     }
 
+    const handleReady = () => {
+      if (video.currentTime >= LOOP_START_SEC - 0.1) {
+        setIsOpeningVideoReady(true);
+      }
+    };
     const handleEnded = () => {
       if (phase === "launching") {
         setPhase("opened");
       }
     };
+    video.addEventListener("playing", handleReady);
+    video.addEventListener("canplay", handleReady);
     video.addEventListener("ended", handleEnded);
 
     let rafId = 0;
@@ -83,6 +94,9 @@ export function Cover({ invitation, children }: CoverProps) {
       if (phase === "idle") {
         if (current >= LOOP_END_SEC || current < LOOP_START_SEC - 0.15) {
           video.currentTime = LOOP_START_SEC;
+        }
+        if (video.readyState >= 2 && current >= LOOP_START_SEC - 0.1) {
+          setIsOpeningVideoReady(true);
         }
       } else if (phase === "launching") {
         const hasDuration = Number.isFinite(video.duration) && video.duration > 0;
@@ -99,6 +113,8 @@ export function Cover({ invitation, children }: CoverProps) {
     return () => {
       window.cancelAnimationFrame(rafId);
       video.removeEventListener("loadedmetadata", ensureLoopStart);
+      video.removeEventListener("playing", handleReady);
+      video.removeEventListener("canplay", handleReady);
       video.removeEventListener("ended", handleEnded);
     };
   }, [phase]);
@@ -196,24 +212,37 @@ export function Cover({ invitation, children }: CoverProps) {
       onTouchMove={handleTouchMove}
       className="relative mx-auto flex min-h-dvh w-full max-w-[430px] touch-none select-none flex-col justify-between overflow-hidden bg-white text-[#191347] shadow-2xl"
     >
+      {/* Instant mecha + Hafidz visual while opening video buffers */}
+      <Image
+        src={OPENING_FALLBACK_IMAGE}
+        alt={displayNames}
+        fill
+        priority
+        unoptimized
+        className="pointer-events-none object-contain object-center px-2 pt-24 pb-16"
+      />
+
       <video
         ref={openingVideoRef}
         src="/Amasi_opening.mp4"
+        poster={OPENING_FALLBACK_IMAGE}
         autoPlay
         muted
         playsInline
         preload="auto"
         disablePictureInPicture
-        className="absolute inset-0 h-full w-full object-cover"
+        className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${
+          isOpeningVideoReady ? "opacity-100" : "opacity-0"
+        }`}
       />
 
-      {/* Top centered name with wide balanced kerning & high contrast on white video background */}
+      {/* Top centered animated name with larger scale & high contrast on white video background */}
       <header
-        className={`relative z-10 flex w-full justify-center px-5 pt-[max(2.25rem,env(safe-area-inset-top))] transition-opacity duration-500 ${
+        className={`relative z-10 flex w-full justify-center px-4 pt-[max(1.75rem,env(safe-area-inset-top))] transition-opacity duration-500 ${
           phase === "launching" ? "opacity-0" : "opacity-100"
         }`}
       >
-        <h1 className="w-full text-balance text-center font-serif text-lg leading-snug font-semibold tracking-[0.15em] uppercase text-[#191347] sm:text-xl">
+        <h1 className="animate-opening-title w-full text-balance bg-gradient-to-r from-[#141038] via-[#1d4ed8] to-[#be123c] bg-clip-text text-center font-serif text-[24px] leading-[1.16] font-bold tracking-[0.09em] uppercase text-transparent drop-shadow-[0_2px_10px_rgba(255,255,255,0.95)] sm:text-[28px]">
           {displayNames}
         </h1>
       </header>
