@@ -33,20 +33,20 @@ export function Lightbox({ images, altPrefix }: LightboxProps) {
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-2 gap-3">
         {images.map((src, index) => (
           <button
             key={`${src}-${index}`}
             type="button"
             onClick={() => setActiveIndex(index)}
-            className="group relative aspect-[4/3] overflow-hidden rounded-2xl shadow-lg transition active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-amber-400"
+            className="group relative aspect-[3/4] overflow-hidden rounded-2xl bg-white shadow-lg transition active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-amber-400"
           >
             <Image
               src={src}
               alt={`${altPrefix} ${index + 1}`}
               fill
               unoptimized
-              className="object-cover transition duration-300 group-hover:scale-105"
+              className="object-contain transition duration-300 group-hover:scale-105"
             />
           </button>
         ))}
@@ -61,10 +61,10 @@ export function Lightbox({ images, altPrefix }: LightboxProps) {
           onClick={() => setActiveIndex(null)}
         >
           <div
-            className="relative flex w-full max-w-[400px] flex-col items-center gap-4"
+            className="relative flex w-full max-w-[360px] flex-col items-center gap-4"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-white/15 bg-slate-950">
+            <div className="relative aspect-[3/4] max-h-[72dvh] w-full overflow-hidden rounded-2xl border border-white/15 bg-white">
               <Image
                 src={images[activeIndex]}
                 alt={`${altPrefix} ${activeIndex + 1}`}

@@ -38,10 +38,12 @@ export const HAFIDZ_INVITATION: InvitationConfig = {
     },
   ],
   gallery: [
-    "/images/dummy/gallery-1.svg",
-    "/images/dummy/gallery-2.svg",
-    "/images/dummy/gallery-3.svg",
-    "/images/dummy/gallery-4.svg",
+    "/Bocah%20dan%20Robot%20Mecha%20Raksasa.png",
+    "/Confident%20Boy%20with%20Colorful%20Robot.png",
+    "/Cheerful%20Young%20Astronaut%20in%20Orange%20Suit.png",
+    "/Playful%20Floating%20Astronaut%20Boy.png",
+    "/Robot%20Ceria%20dan%20Anak%20Membuat%20Hati.png",
+    "/Robot%20Pelindung%20dan%20Anak%20Ceria.png",
   ],
   musicUrl: null,
   openingPrayer:
