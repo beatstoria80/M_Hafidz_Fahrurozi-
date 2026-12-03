@@ -4,6 +4,7 @@ import { Countdown } from "@/components/client/Countdown";
 
 interface HeroSectionProps {
   readonly invitation: InvitationConfig;
+  readonly guestName: string | null;
 }
 
 function formatDateId(iso: string): string {
@@ -18,7 +19,7 @@ function formatDateId(iso: string): string {
   }).format(date);
 }
 
-export function HeroSection({ invitation }: HeroSectionProps) {
+export function HeroSection({ invitation, guestName }: HeroSectionProps) {
   const theme = getTheme(invitation.themeId);
   const primarySchedule = invitation.schedules[0];
   const displayNames = invitation.people.map((p) => p.fullName).join(" & ");
@@ -36,8 +37,17 @@ export function HeroSection({ invitation }: HeroSectionProps) {
         {displayNames}
       </h1>
 
+      <div className="mt-4 rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
+        <p className="text-[10px] font-semibold tracking-[0.18em] uppercase text-slate-300">
+          Kepada Yth. Bapak/Ibu/Saudara/i
+        </p>
+        <p className="mt-1 text-base font-semibold text-amber-200">
+          {guestName ?? "Tamu Undangan"}
+        </p>
+      </div>
+
       {primarySchedule && (
-        <p className="mt-2.5 inline-block rounded-full border border-amber-300/30 bg-amber-300/10 px-4 py-1 text-xs font-medium text-amber-200">
+        <p className="mt-4 inline-block rounded-full border border-amber-300/30 bg-amber-300/10 px-4 py-1 text-xs font-medium text-amber-200">
           {formatDateId(primarySchedule.startsAtIso)}
         </p>
       )}

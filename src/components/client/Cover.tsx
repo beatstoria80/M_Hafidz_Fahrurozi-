@@ -17,17 +17,15 @@ type StagePhase = "idle" | "launching" | "opened";
 const LOOP_START_SEC = 1.0;
 const LOOP_END_SEC = 5.0;
 const LAUNCH_START_SEC = 5.0;
-const LAUNCH_END_SEC = 12.5;
 
 interface CoverProps {
   readonly invitation: InvitationConfig;
-  readonly guestName: string | null;
+  readonly guestName?: string | null;
   readonly children?: ReactNode;
 }
 
-export function Cover({ invitation, guestName, children }: CoverProps) {
+export function Cover({ invitation, children }: CoverProps) {
   const [phase, setPhase] = useState<StagePhase>("idle");
-  const [launchProgress, setLaunchProgress] = useState<number>(0);
   const openingVideoRef = useRef<HTMLVideoElement | null>(null);
   const touchStartYRef = useRef<number | null>(null);
 
@@ -36,7 +34,6 @@ export function Cover({ invitation, guestName, children }: CoverProps) {
   const triggerLaunch = useCallback(() => {
     if (phase !== "idle") return;
     setPhase("launching");
-    setLaunchProgress(0);
 
     const video = openingVideoRef.current;
     if (video) {
@@ -50,7 +47,6 @@ export function Cover({ invitation, guestName, children }: CoverProps) {
   }, [phase]);
 
   const replayIntro = useCallback(() => {
-    setLaunchProgress(0);
     setPhase("idle");
     window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
@@ -74,6 +70,13 @@ export function Cover({ invitation, guestName, children }: CoverProps) {
       video.addEventListener("loadedmetadata", ensureLoopStart, { once: true });
     }
 
+    const handleEnded = () => {
+      if (phase === "launching") {
+        setPhase("opened");
+      }
+    };
+    video.addEventListener("ended", handleEnded);
+
     let rafId = 0;
     const monitorFrame = () => {
       const current = video.currentTime;
@@ -82,12 +85,8 @@ export function Cover({ invitation, guestName, children }: CoverProps) {
           video.currentTime = LOOP_START_SEC;
         }
       } else if (phase === "launching") {
-        const ratio = Math.min(
-          1,
-          Math.max(0, (current - LAUNCH_START_SEC) / (LAUNCH_END_SEC - LAUNCH_START_SEC))
-        );
-        setLaunchProgress(Math.round(ratio * 100));
-        if (current >= LAUNCH_END_SEC || video.ended) {
+        const hasDuration = Number.isFinite(video.duration) && video.duration > 0;
+        if (video.ended || (hasDuration && current >= video.duration - 0.12)) {
           setPhase("opened");
           return;
         }
@@ -100,19 +99,20 @@ export function Cover({ invitation, guestName, children }: CoverProps) {
     return () => {
       window.cancelAnimationFrame(rafId);
       video.removeEventListener("loadedmetadata", ensureLoopStart);
+      video.removeEventListener("ended", handleEnded);
     };
   }, [phase]);
 
-  // Safety timeout if mobile network buffers during launching phase
+  // Safety fallback if slow network buffers during 5s -> 20s playback
   useEffect(() => {
     if (phase !== "launching") return;
     const timer = window.setTimeout(() => {
       setPhase("opened");
-    }, 11000);
+    }, 18000);
     return () => window.clearTimeout(timer);
   }, [phase]);
 
-  // Keyboard support for desktop testing (ArrowDown / PageDown / Space)
+  // Keyboard scroll trigger for desktop testing
   useEffect(() => {
     if (phase !== "idle") return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -130,7 +130,7 @@ export function Cover({ invitation, guestName, children }: CoverProps) {
   }, [phase, triggerLaunch]);
 
   const handleWheel = (event: WheelEvent<HTMLElement>) => {
-    if (phase === "idle" && event.deltaY > 12) {
+    if (phase === "idle" && event.deltaY > 10) {
       triggerLaunch();
     }
   };
@@ -142,7 +142,7 @@ export function Cover({ invitation, guestName, children }: CoverProps) {
   const handleTouchMove = (event: TouchEvent<HTMLElement>) => {
     if (phase !== "idle" || touchStartYRef.current === null) return;
     const currentY = event.touches[0]?.clientY ?? touchStartYRef.current;
-    if (touchStartYRef.current - currentY > 24) {
+    if (touchStartYRef.current - currentY > 20) {
       touchStartYRef.current = null;
       triggerLaunch();
     }
@@ -151,30 +151,32 @@ export function Cover({ invitation, guestName, children }: CoverProps) {
   if (phase === "opened") {
     return (
       <>
-        {/* Fixed Space & Rocket cosmic ambient backdrop */}
+        {/* Final space scene backdrop */}
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-y-0 left-1/2 z-0 w-full max-w-[430px] -translate-x-1/2 overflow-hidden bg-[#050816]"
+          className="pointer-events-none fixed inset-y-0 left-1/2 z-0 w-full max-w-[430px] -translate-x-1/2 overflow-hidden bg-[#0a0823] bg-cover bg-center"
+          style={{ backgroundImage: "url('/images/space-bg.png')" }}
         >
           <video
             src="/animasi_rocket.mp4"
+            poster="/images/space-bg.png"
             autoPlay
             loop
             muted
             playsInline
             preload="auto"
             disablePictureInPicture
-            className="h-full w-full object-cover opacity-55"
+            className="h-full w-full object-cover opacity-70"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#050816]/80 via-[#070d24]/60 to-[#050816]/90" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#08061c]/55 via-[#0b0924]/40 to-[#060416]/80" />
         </div>
 
-        {/* Replay intro pill */}
+        {/* Replay intro button */}
         <div className="pointer-events-none fixed top-0 left-1/2 z-30 flex w-full max-w-[430px] -translate-x-1/2 justify-end px-4 pt-[max(0.75rem,env(safe-area-inset-top))]">
           <button
             type="button"
             onClick={replayIntro}
-            className="pointer-events-auto inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-white/20 bg-slate-950/75 px-3.5 py-1.5 text-[11px] font-semibold text-amber-200 shadow-lg backdrop-blur-md transition active:scale-95 hover:bg-slate-900"
+            className="pointer-events-auto inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-white/20 bg-slate-950/70 px-3.5 py-1.5 text-[11px] font-semibold text-amber-200 shadow-lg backdrop-blur-md transition active:scale-95 hover:bg-slate-900"
           >
             <span aria-hidden="true">↺</span>
             <span>Ulangi Intro</span>
@@ -205,81 +207,55 @@ export function Cover({ invitation, guestName, children }: CoverProps) {
         className="absolute inset-0 h-full w-full object-cover"
       />
 
-      {/* Gradient scrims keeping character visible in center */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-950/80 via-transparent to-slate-950/90"
-      />
-
-      {/* Top HUD */}
-      <header className="relative z-10 flex items-start justify-between gap-3 px-5 pt-[max(1.5rem,env(safe-area-inset-top))]">
-        <div>
-          <span className="inline-block rounded-full border border-amber-300/35 bg-slate-950/55 px-3 py-1 text-[10px] font-semibold tracking-[0.22em] uppercase text-amber-300 backdrop-blur-md">
-            {invitation.eventTitle ?? invitation.eventType}
-          </span>
-          <h1 className="mt-2 font-serif text-2xl leading-tight font-semibold text-white drop-shadow">
-            {displayNames}
-          </h1>
-        </div>
-
-        {phase === "launching" && (
-          <button
-            type="button"
-            onClick={() => setPhase("opened")}
-            className="min-h-[38px] shrink-0 rounded-full border border-white/25 bg-slate-950/65 px-3.5 py-1.5 text-xs font-semibold text-white/90 backdrop-blur-md transition active:scale-95"
-          >
-            Lewati ›
-          </button>
-        )}
+      {/* Top centered name with wide balanced kerning */}
+      <header
+        className={`relative z-10 flex w-full justify-center px-6 pt-[max(2rem,env(safe-area-inset-top))] transition-opacity duration-500 ${
+          phase === "launching" ? "opacity-0" : "opacity-100"
+        }`}
+      >
+        <h1 className="w-full text-center font-sans text-[13px] leading-relaxed font-semibold tracking-[0.26em] uppercase text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)] sm:text-sm">
+          {displayNames}
+        </h1>
       </header>
 
-      {/* Bottom Interactive Video Trigger */}
-      <section className="relative z-10 px-5 pb-[max(2rem,env(safe-area-inset-bottom))]">
-        {phase === "idle" ? (
-          <div className="flex flex-col items-center gap-4 text-center">
-            <div className="w-full rounded-3xl border border-white/15 bg-slate-950/65 px-5 py-4 backdrop-blur-xl">
-              <p className="text-[10px] font-semibold tracking-[0.2em] uppercase text-sky-200/80">
-                Kepada Yth. Bapak/Ibu/Saudara/i
-              </p>
-              {/* React meng-escape teks otomatis, jangan pakai dangerouslySetInnerHTML */}
-              <p className="mt-1 text-lg font-semibold text-amber-200">
-                {guestName ?? "Tamu Undangan"}
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={triggerLaunch}
-              className="group flex min-h-[52px] w-full items-center justify-center gap-3 rounded-full border border-amber-300/50 bg-gradient-to-r from-amber-400 to-orange-500 px-6 py-3 text-sm font-bold tracking-wide text-slate-950 shadow-[0_0_28px_rgba(251,191,36,0.35)] transition active:scale-[0.98]"
-            >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                className="h-4 w-4 animate-bounce"
-              >
-                <path d="M12 19V5M5 12l7-7 7 7" />
-              </svg>
-              <span>Scroll / Geser ke Atas</span>
-            </button>
-          </div>
-        ) : (
-          <div className="rounded-3xl border border-white/15 bg-slate-950/75 p-4 backdrop-blur-xl">
-            <div className="flex items-center justify-between text-xs font-semibold text-amber-200">
-              <span>Meluncur ke Ruang Angkasa...</span>
-              <span className="font-mono tabular-nums">{launchProgress}%</span>
-            </div>
-            <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-white/15">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-amber-300 via-orange-400 to-rose-400 transition-all duration-150"
-                style={{ width: `${launchProgress}%` }}
-              />
-            </div>
-          </div>
-        )}
-      </section>
+      {/* Bottom animated upward chevron icon only */}
+      <div
+        className={`relative z-10 flex w-full justify-center pb-[max(2.25rem,env(safe-area-inset-bottom))] transition-opacity duration-300 ${
+          phase === "launching" ? "pointer-events-none opacity-0" : "opacity-100"
+        }`}
+      >
+        <button
+          type="button"
+          onClick={triggerLaunch}
+          aria-label="Scroll ke atas untuk melanjutkan"
+          className="flex min-h-[56px] min-w-[56px] flex-col items-center justify-center rounded-full text-white/95 drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)] focus:outline-none"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="animate-chevron-rise h-6 w-6"
+          >
+            <path d="M6 15l6-6 6 6" />
+          </svg>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="animate-chevron-rise-delayed -mt-3 h-6 w-6 text-white/75"
+          >
+            <path d="M6 15l6-6 6 6" />
+          </svg>
+        </button>
+      </div>
     </main>
   );
 }

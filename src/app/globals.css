@@ -25,3 +25,28 @@ body {
   overscroll-behavior-y: contain;
   touch-action: manipulation;
 }
+
+@keyframes chevron-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  35% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
+.animate-chevron-rise {
+  animation: chevron-rise 1.6s ease-in-out infinite;
+}
+
+.animate-chevron-rise-delayed {
+  animation: chevron-rise 1.6s ease-in-out 0.45s infinite;
+}

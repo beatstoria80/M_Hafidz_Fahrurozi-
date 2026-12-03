@@ -38,7 +38,7 @@ export async function InvitationView({
     <Cover invitation={inv} guestName={guestName}>
       <div className="mx-auto min-h-dvh w-full max-w-[430px] pt-[max(3.25rem,env(safe-area-inset-top))] pb-[calc(6rem+env(safe-area-inset-bottom))]">
         <main className="flex flex-col gap-5 px-4 py-3">
-          <HeroSection invitation={inv} />
+          <HeroSection invitation={inv} guestName={guestName} />
           <ProfileSection invitation={inv} />
           <EventSection invitation={inv} />
           <GallerySection invitation={inv} />
