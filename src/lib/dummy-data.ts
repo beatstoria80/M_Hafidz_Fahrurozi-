@@ -22,7 +22,7 @@ export const HAFIDZ_INVITATION: InvitationConfig = {
       fullName: "Muhammad Hafidz Fahrurozi",
       nickname: "Hafidz",
       parentsNote: "Ananda tercinta",
-      photoUrl: "/images/dummy/portrait-1.svg",
+      photoUrl: "/Robot%20Ceria%20dan%20Anak%20Membuat%20Hati.png",
     },
   ],
   schedules: [

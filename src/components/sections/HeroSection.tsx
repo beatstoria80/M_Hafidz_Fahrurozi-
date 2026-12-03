@@ -27,15 +27,17 @@ export function HeroSection({ invitation, guestName }: HeroSectionProps) {
   return (
     <section
       id="home"
-      className="scroll-mt-14 px-2 py-8 text-center text-white"
+      className="scroll-mt-14 px-2 py-6 text-center text-white"
     >
-      <p
-        className={`text-xs font-bold tracking-[0.26em] uppercase drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] ${theme.accentText}`}
-      >
-        {invitation.eventTitle ?? invitation.eventType}
-      </p>
+      <div className="flex justify-center">
+        <p
+          className={`animate-stroke-badge inline-block rounded-xl border-2 border-amber-300/90 bg-transparent px-5 py-2 font-serif text-lg font-bold tracking-[0.2em] uppercase drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] sm:text-xl ${theme.accentText}`}
+        >
+          {invitation.eventTitle ?? invitation.eventType}
+        </p>
+      </div>
 
-      <h1 className="animate-hero-title mt-3 font-serif text-[2.5rem] leading-[1.12] font-bold tracking-wide text-white drop-shadow-[0_3px_14px_rgba(0,0,0,0.9)]">
+      <h1 className="animate-hero-title mt-5 font-serif text-[2.5rem] leading-[1.12] font-bold tracking-wide text-white drop-shadow-[0_3px_14px_rgba(0,0,0,0.9)]">
         {displayNames}
       </h1>
 
