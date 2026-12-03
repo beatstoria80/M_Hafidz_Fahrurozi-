@@ -144,7 +144,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Navigasi bagian undangan"
-      className="fixed bottom-0 left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2 border-t border-white/10 bg-[#07051a]/45 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md"
+      className="fixed bottom-0 left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2 border-t border-white/10 bg-[#07051a]/55 px-1.5 pt-1 pb-[max(0.4rem,env(safe-area-inset-bottom))] backdrop-blur-md"
     >
       <ul className="grid grid-cols-5 gap-1 text-center">
         {NAV_ITEMS.map((item) => {
@@ -154,7 +154,7 @@ export function BottomNav() {
               <a
                 href={`#${item.id}`}
                 onClick={() => setActiveId(item.id)}
-                className={`flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1.5 text-[10px] font-semibold transition active:scale-95 ${
+                className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1 text-[10px] leading-tight font-semibold transition active:scale-95 ${
                   isActive
                     ? "bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 shadow-sm"
                     : "text-slate-300 hover:bg-white/10"

@@ -48,16 +48,16 @@ export function Countdown({ targetIso }: CountdownProps) {
   ];
 
   return (
-    <ul className="grid grid-cols-4 gap-2.5 text-center" aria-live="off">
+    <ul className="grid grid-cols-4 gap-2 text-center" aria-live="off">
       {items.map((item) => (
         <li
           key={item.label}
-          className="flex flex-col items-center rounded-2xl border-[1.5px] border-amber-300/70 bg-transparent px-1.5 py-2.5 shadow-[0_0_12px_rgba(251,191,36,0.2)]"
+          className="flex flex-col items-center rounded-2xl border-[1.5px] border-amber-300/70 bg-transparent px-1 py-2 shadow-[0_0_12px_rgba(251,191,36,0.2)] sm:py-2.5"
         >
-          <span className="font-serif text-3xl font-semibold tabular-nums text-amber-200 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
+          <span className="font-serif text-2xl font-semibold tabular-nums text-amber-200 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] sm:text-3xl">
             {item.value}
           </span>
-          <span className="mt-0.5 text-[10px] font-bold tracking-[0.18em] uppercase text-white/90 drop-shadow">
+          <span className="mt-0.5 text-[9px] font-bold tracking-[0.16em] uppercase text-white/90 drop-shadow sm:text-[10px]">
             {item.label}
           </span>
         </li>

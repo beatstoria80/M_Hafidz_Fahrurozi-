@@ -219,7 +219,7 @@ export function Cover({ invitation, children }: CoverProps) {
         fill
         priority
         unoptimized
-        className="pointer-events-none object-contain object-center px-2 pt-24 pb-16"
+        className="pointer-events-none object-contain object-center px-3 pt-20 pb-16"
       />
 
       <video
@@ -238,18 +238,18 @@ export function Cover({ invitation, children }: CoverProps) {
 
       {/* Top centered animated name with larger scale & high contrast on white video background */}
       <header
-        className={`relative z-10 flex w-full justify-center px-4 pt-[max(1.75rem,env(safe-area-inset-top))] transition-opacity duration-500 ${
+        className={`relative z-10 flex w-full justify-center px-4 pt-[max(1.5rem,env(safe-area-inset-top))] transition-opacity duration-500 ${
           phase === "launching" ? "opacity-0" : "opacity-100"
         }`}
       >
-        <h1 className="animate-opening-title w-full text-balance bg-gradient-to-r from-[#141038] via-[#1d4ed8] to-[#be123c] bg-clip-text text-center font-serif text-[24px] leading-[1.16] font-bold tracking-[0.09em] uppercase text-transparent drop-shadow-[0_2px_10px_rgba(255,255,255,0.95)] sm:text-[28px]">
+        <h1 className="animate-opening-title w-full text-balance bg-gradient-to-r from-[#141038] via-[#1d4ed8] to-[#be123c] bg-clip-text text-center font-serif text-[clamp(1.3rem,5.4vw,1.75rem)] leading-[1.16] font-bold tracking-[0.08em] uppercase text-transparent drop-shadow-[0_2px_10px_rgba(255,255,255,0.95)]">
           {displayNames}
         </h1>
       </header>
 
       {/* Bottom animated upward chevron icon only */}
       <div
-        className={`relative z-10 flex w-full justify-center pb-[max(2rem,env(safe-area-inset-bottom))] transition-opacity duration-300 ${
+        className={`relative z-10 flex w-full justify-center pb-[max(1.5rem,env(safe-area-inset-bottom))] transition-opacity duration-300 ${
           phase === "launching" ? "pointer-events-none opacity-0" : "opacity-100"
         }`}
       >
