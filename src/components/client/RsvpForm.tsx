@@ -38,7 +38,7 @@ export function RsvpForm({ slug, defaultName, themeId }: RsvpFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <label htmlFor="rsvp-name" className={`mb-1.5 block text-xs font-semibold uppercase ${theme.textMuted}`}>
+        <label htmlFor="rsvp-name" className="mb-1.5 block text-xs font-bold tracking-wider uppercase text-white/85 drop-shadow">
           Nama Tamu
         </label>
         <input
@@ -52,13 +52,13 @@ export function RsvpForm({ slug, defaultName, themeId }: RsvpFormProps) {
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Nama Anda"
-          className="min-h-[46px] w-full rounded-2xl border border-white/15 bg-white/10 px-4 py-2.5 text-base text-white placeholder:text-slate-400 focus:border-amber-300 focus:outline-none"
+          className="min-h-[46px] w-full rounded-2xl border border-white/20 bg-black/25 px-4 py-2.5 text-base text-white placeholder:text-white/50 backdrop-blur-sm focus:border-amber-300 focus:outline-none"
         />
       </div>
 
       <div>
-        <span className={`mb-1.5 block text-xs font-semibold uppercase ${theme.textMuted}`}>
-          Konfirmasi Kehadiran
+        <span className="mb-1.5 block text-xs font-bold tracking-wider uppercase text-white/85 drop-shadow">
+          Kehadiran
         </span>
         <div className="grid grid-cols-3 gap-2">
           {(
@@ -72,10 +72,10 @@ export function RsvpForm({ slug, defaultName, themeId }: RsvpFormProps) {
               key={option.value}
               type="button"
               onClick={() => setStatus(option.value)}
-              className={`min-h-[44px] rounded-2xl border px-2 py-2 text-xs font-semibold transition active:scale-[0.98] ${
+              className={`min-h-[44px] rounded-full border px-2 py-2 text-xs font-bold transition active:scale-[0.98] ${
                 status === option.value
-                  ? `${theme.accentBg} border-transparent shadow-sm`
-                  : "border-white/15 bg-white/5 text-slate-200 hover:bg-white/10"
+                  ? `${theme.accentBg} border-transparent shadow-md`
+                  : "border-white/20 bg-black/25 text-white/90 backdrop-blur-sm hover:bg-black/40"
               }`}
             >
               {option.label}
@@ -85,7 +85,7 @@ export function RsvpForm({ slug, defaultName, themeId }: RsvpFormProps) {
       </div>
 
       <div>
-        <label htmlFor="rsvp-message" className={`mb-1.5 block text-xs font-semibold uppercase ${theme.textMuted}`}>
+        <label htmlFor="rsvp-message" className="mb-1.5 block text-xs font-bold tracking-wider uppercase text-white/85 drop-shadow">
           Ucapan & Doa
         </label>
         <textarea
@@ -95,8 +95,8 @@ export function RsvpForm({ slug, defaultName, themeId }: RsvpFormProps) {
           maxLength={500}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          placeholder="Tulis doa terbaik untuk ananda..."
-          className="w-full rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-base text-white placeholder:text-slate-400 focus:border-amber-300 focus:outline-none"
+          placeholder="Tulis doa untuk ananda..."
+          className="w-full rounded-2xl border border-white/20 bg-black/25 px-4 py-3 text-base text-white placeholder:text-white/50 backdrop-blur-sm focus:border-amber-300 focus:outline-none"
         />
       </div>
 

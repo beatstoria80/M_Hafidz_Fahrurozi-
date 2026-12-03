@@ -1,16 +1,16 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
+import { Fredoka, Nunito } from "next/font/google";
 import "./globals.css";
 
-const plusJakarta = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
+const nunito = Nunito({
+  variable: "--font-nunito",
   subsets: ["latin"],
   display: "swap",
 });
 
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
+const fredoka = Fredoka({
+  variable: "--font-fredoka",
   subsets: ["latin"],
   display: "swap",
 });
@@ -18,7 +18,7 @@ const playfair = Playfair_Display({
 export const metadata: Metadata = {
   title: "Walimatul Khitan — Muhammad Hafidz Fahrurozi",
   description:
-    "Undangan digital interaktif Walimatul Khitan Muhammad Hafidz Fahrurozi.",
+    "Undangan Walimatul Khitan Muhammad Hafidz Fahrurozi — 20 Desember 2026.",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
@@ -30,7 +30,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#050816",
+  themeColor: "#0a0823",
 };
 
 export default function RootLayout({
@@ -39,9 +39,9 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${plusJakarta.variable} ${playfair.variable} h-full antialiased`}
+      className={`${nunito.variable} ${fredoka.variable} h-full antialiased`}
     >
-      <body className="min-h-dvh bg-[#03050f] text-slate-50">{children}</body>
+      <body className="min-h-dvh bg-[#07051a] text-white">{children}</body>
     </html>
   );
 }

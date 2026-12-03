@@ -21,17 +21,17 @@ export const HAFIDZ_INVITATION: InvitationConfig = {
       id: "hafidz",
       fullName: "Muhammad Hafidz Fahrurozi",
       nickname: "Hafidz",
-      parentsNote: "Ananda tercinta yang melaksanakan khitanan",
+      parentsNote: "Ananda tercinta",
       photoUrl: "/images/dummy/portrait-1.svg",
     },
   ],
   schedules: [
     {
-      title: "Walimatul Khitan & Doa Bersama",
-      startsAtIso: "2027-07-26T09:00:00+07:00",
+      title: "Walimatul Khitan",
+      startsAtIso: "2026-12-20T09:00:00+07:00",
       timeLabel: "09.00 WIB - Selesai",
       venueName: "Lokasi Acara",
-      address: "Detail alamat lengkap akan diperbarui oleh keluarga.",
+      address: "Alamat lengkap menyusul.",
       mapsUrl: "https://maps.google.com/?q=-6.200000,106.816666",
     },
   ],
@@ -43,9 +43,8 @@ export const HAFIDZ_INVITATION: InvitationConfig = {
   ],
   musicUrl: null,
   openingPrayer:
-    "Assalamu'alaikum Warahmatullahi Wabarakatuh. Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan tasyakuran Walimatul Khitan putra kami.",
-  closingNote:
-    "Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir serta memberikan doa restu agar ananda tumbuh menjadi anak yang sholeh, sehat, dan berbakti. Wassalamu'alaikum Warahmatullahi Wabarakatuh.",
+    "Dengan memohon rahmat Allah SWT, kami mengundang kehadiran dan doa restu Anda.",
+  closingNote: "Terima kasih atas doa dan kehadirannya.",
   noindex: true,
 };
 

@@ -1,7 +1,7 @@
 export default function InvitationLoading() {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col items-center justify-center bg-[#050816] px-6 py-12">
-      <div className="w-full animate-pulse space-y-5 rounded-3xl border border-white/15 bg-white/5 p-8 text-center">
+      <div className="w-full animate-pulse space-y-5 p-8 text-center">
         <div className="mx-auto h-5 w-28 rounded-full bg-white/15" />
         <div className="mx-auto h-9 w-3/4 rounded-xl bg-white/15" />
         <div className="mx-auto h-px w-20 bg-white/15" />

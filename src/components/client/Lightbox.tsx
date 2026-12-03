@@ -39,7 +39,7 @@ export function Lightbox({ images, altPrefix }: LightboxProps) {
             key={`${src}-${index}`}
             type="button"
             onClick={() => setActiveIndex(index)}
-            className="group relative aspect-[4/3] overflow-hidden rounded-2xl border border-white/15 bg-white/5 transition active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-amber-400"
+            className="group relative aspect-[4/3] overflow-hidden rounded-2xl shadow-lg transition active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-amber-400"
           >
             <Image
               src={src}

@@ -27,33 +27,37 @@ export function HeroSection({ invitation, guestName }: HeroSectionProps) {
   return (
     <section
       id="home"
-      className={`scroll-mt-14 rounded-[2rem] border ${theme.accentBorder} ${theme.cardBg} px-5 py-8 text-center text-white shadow-2xl`}
+      className="scroll-mt-14 px-2 py-8 text-center text-white"
     >
-      <p className={`text-[11px] font-semibold tracking-[0.24em] uppercase ${theme.accentText}`}>
+      <p
+        className={`text-xs font-bold tracking-[0.26em] uppercase drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] ${theme.accentText}`}
+      >
         {invitation.eventTitle ?? invitation.eventType}
       </p>
 
-      <h1 className="mt-3 font-serif text-[1.9rem] leading-tight font-semibold text-white">
+      <h1 className="mt-3 font-serif text-4xl leading-tight font-semibold tracking-wide text-white drop-shadow-[0_3px_14px_rgba(0,0,0,0.9)]">
         {displayNames}
       </h1>
 
-      <div className="mt-4 rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
-        <p className="text-[10px] font-semibold tracking-[0.18em] uppercase text-slate-300">
-          Kepada Yth. Bapak/Ibu/Saudara/i
-        </p>
-        <p className="mt-1 text-base font-semibold text-amber-200">
-          {guestName ?? "Tamu Undangan"}
-        </p>
-      </div>
-
       {primarySchedule && (
-        <p className="mt-4 inline-block rounded-full border border-amber-300/30 bg-amber-300/10 px-4 py-1 text-xs font-medium text-amber-200">
+        <p className="mt-3 font-serif text-base font-medium tracking-wide text-amber-200 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
           {formatDateId(primarySchedule.startsAtIso)}
         </p>
       )}
 
+      {guestName && (
+        <div className="mt-4">
+          <p className="text-[11px] font-semibold tracking-[0.18em] uppercase text-white/80 drop-shadow">
+            Kepada Yth.
+          </p>
+          <p className="mt-0.5 font-serif text-lg font-medium text-amber-200 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
+            {guestName}
+          </p>
+        </div>
+      )}
+
       {invitation.openingPrayer && (
-        <p className="mt-5 text-[13px] leading-relaxed text-slate-200">
+        <p className="mx-auto mt-4 max-w-[32ch] text-sm leading-relaxed font-medium text-white/90 drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
           {invitation.openingPrayer}
         </p>
       )}

@@ -89,7 +89,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Navigasi bagian undangan"
-      className="fixed bottom-0 left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2 border-t border-white/15 bg-[#070b1d]/88 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_32px_rgba(0,0,0,0.45)] backdrop-blur-xl"
+      className="fixed bottom-0 left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2 border-t border-white/10 bg-[#07051a]/45 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md"
     >
       <ul className="grid grid-cols-5 gap-1 text-center">
         {NAV_ITEMS.map((item) => {

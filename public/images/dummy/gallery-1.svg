@@ -1,12 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Galeri dummy 1">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Ilustrasi ruang angkasa 1">
   <defs>
-    <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#113c2f" />
-      <stop offset="100%" stop-color="#2c6e58" />
+    <linearGradient id="s1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#110b36" />
+      <stop offset="100%" stop-color="#321b69" />
     </linearGradient>
   </defs>
-  <rect width="800" height="600" fill="url(#g1)" />
-  <circle cx="400" cy="270" r="140" fill="none" stroke="#e8c872" stroke-width="3" stroke-opacity="0.7" />
-  <circle cx="400" cy="270" r="105" fill="none" stroke="#e8c872" stroke-width="1.5" stroke-opacity="0.45" />
-  <text x="400" y="278" text-anchor="middle" font-family="Georgia, serif" font-size="28" fill="#f8ecd1">Momen Keluarga 01</text>
+  <rect width="800" height="600" rx="36" fill="url(#s1)" />
+  <circle cx="580" cy="170" r="85" fill="#ec4899" opacity="0.7" />
+  <circle cx="220" cy="360" r="46" fill="#38bdf8" opacity="0.7" />
+  <circle cx="150" cy="120" r="4" fill="#fff" />
+  <circle cx="420" cy="95" r="3" fill="#fde68a" />
+  <circle cx="670" cy="420" r="4" fill="#fff" />
 </svg>

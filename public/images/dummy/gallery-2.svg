@@ -1,11 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Galeri dummy 2">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Ilustrasi ruang angkasa 2">
   <defs>
-    <linearGradient id="g2" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#1e293b" />
-      <stop offset="100%" stop-color="#334155" />
+    <linearGradient id="s2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d1138" />
+      <stop offset="100%" stop-color="#431c73" />
     </linearGradient>
   </defs>
-  <rect width="800" height="600" fill="url(#g2)" />
-  <rect x="120" y="90" width="560" height="420" rx="24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-opacity="0.6" />
-  <text x="400" y="308" text-anchor="middle" font-family="Georgia, serif" font-size="28" fill="#fde68a">Persiapan Acara 02</text>
+  <rect width="800" height="600" rx="36" fill="url(#s2)" />
+  <ellipse cx="400" cy="300" rx="220" ry="60" fill="none" stroke="#f472b6" stroke-width="6" opacity="0.55" transform="rotate(-18 400 300)" />
+  <circle cx="400" cy="300" r="95" fill="#a855f7" opacity="0.75" />
+  <circle cx="180" cy="150" r="4" fill="#fde68a" />
+  <circle cx="640" cy="140" r="3" fill="#fff" />
 </svg>

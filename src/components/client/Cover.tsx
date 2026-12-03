@@ -166,9 +166,9 @@ export function Cover({ invitation, children }: CoverProps) {
             playsInline
             preload="auto"
             disablePictureInPicture
-            className="h-full w-full object-cover opacity-70"
+            className="h-full w-full object-cover opacity-100"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#08061c]/55 via-[#0b0924]/40 to-[#060416]/80" />
+          <div className="pointer-events-none absolute inset-0 bg-black/15" />
         </div>
 
         {/* Replay intro button */}
@@ -176,10 +176,10 @@ export function Cover({ invitation, children }: CoverProps) {
           <button
             type="button"
             onClick={replayIntro}
-            className="pointer-events-auto inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-white/20 bg-slate-950/70 px-3.5 py-1.5 text-[11px] font-semibold text-amber-200 shadow-lg backdrop-blur-md transition active:scale-95 hover:bg-slate-900"
+            className="pointer-events-auto inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-black/25 px-3.5 py-1.5 text-[11px] font-semibold text-amber-200 backdrop-blur-sm transition active:scale-95 hover:bg-black/40"
           >
             <span aria-hidden="true">↺</span>
-            <span>Ulangi Intro</span>
+            <span>Ulangi</span>
           </button>
         </div>
 
@@ -213,7 +213,7 @@ export function Cover({ invitation, children }: CoverProps) {
           phase === "launching" ? "opacity-0" : "opacity-100"
         }`}
       >
-        <h1 className="w-full text-center font-sans text-[13px] leading-relaxed font-semibold tracking-[0.26em] uppercase text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)] sm:text-sm">
+        <h1 className="w-full text-center font-serif text-[13px] leading-relaxed font-medium tracking-[0.26em] uppercase text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)] sm:text-sm">
           {displayNames}
         </h1>
       </header>
