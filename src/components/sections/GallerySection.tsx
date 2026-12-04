@@ -14,9 +14,9 @@ export function GallerySection({ invitation }: GallerySectionProps) {
   return (
     <section
       id="galeri"
-      className="scroll-mt-14 px-2 py-6"
+      className="-mt-3 scroll-mt-12 px-2 pt-1 pb-5"
     >
-      <div className="mb-4 text-center">
+      <div className="mb-3 text-center">
         <p
           className={`text-xs font-bold tracking-[0.24em] uppercase drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] ${theme.accentText}`}
         >
