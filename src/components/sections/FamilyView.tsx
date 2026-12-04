@@ -5,7 +5,6 @@ import { HAFIDZ_INVITATION } from "@/lib/dummy-data";
 import { parseGuestName } from "@/lib/guest";
 import { getInvitation } from "@/lib/invitation-repo";
 import { BottomNav } from "@/components/client/BottomNav";
-import { Lightbox } from "@/components/client/Lightbox";
 
 interface FamilyViewProps {
   readonly slug: string;
@@ -30,8 +29,6 @@ export async function FamilyView({ slug, to, basePath }: FamilyViewProps) {
 
   const normalizedBase = basePath === "/" ? "" : basePath;
   const backHref = buildReturnHomeHref(basePath, guestName);
-  const albumImages = family.album.map((item) => item.src);
-  const albumCaptions = family.album.map((item) => item.caption);
 
   return (
     <>
@@ -215,29 +212,6 @@ export async function FamilyView({ slug, to, basePath }: FamilyViewProps) {
               })}
             </ul>
           </section>
-
-          {/* Family Photo Album */}
-          {albumImages.length > 0 && (
-            <section aria-labelledby="family-album-heading">
-              <div className="mb-3.5 text-center">
-                <p className="text-xs font-bold tracking-[0.22em] uppercase text-amber-300 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
-                  Space Memories
-                </p>
-                <h2
-                  id="family-album-heading"
-                  className="mt-1 font-serif text-2xl font-semibold text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]"
-                >
-                  Photo Album Keluarga
-                </h2>
-              </div>
-
-              <Lightbox
-                images={albumImages}
-                altPrefix={family.headline}
-                captions={albumCaptions}
-              />
-            </section>
-          )}
         </main>
 
         <BottomNav

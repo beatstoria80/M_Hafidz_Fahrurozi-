@@ -56,7 +56,7 @@ export const HAFIDZ_INVITATION: InvitationConfig = {
         id: "ayah",
         role: "Ayah",
         callsign: "Commander",
-        name: "Ayah Rizal",
+        name: "Papah Rizal",
         note: "Pemimpin misi, pembimbing & teladan keluarga",
         photoUrl: "/ayah_rizal.png",
       },
@@ -80,37 +80,12 @@ export const HAFIDZ_INVITATION: InvitationConfig = {
         id: "kakek-nenek",
         role: "Kakek & Nenek",
         callsign: "Senior Guardians",
-        name: "Kakek & Nenek Tercinta",
+        name: "Obet Komarudin & Nani Sumarni",
         note: "Penjaga hikmah, doa restu & kehangatan lintas generasi",
         photoUrl: "/Kake_nenek.jpeg",
       },
     ],
-    album: [
-      {
-        src: "/Bocah%20dan%20Robot%20Mecha%20Raksasa.png",
-        caption: "Hafidz & Robot Mecha — Siap Menjelajah",
-      },
-      {
-        src: "/Robot%20Ceria%20dan%20Anak%20Membuat%20Hati.png",
-        caption: "Salam Cinta dari Kru Ceria",
-      },
-      {
-        src: "/Cheerful%20Young%20Astronaut%20in%20Orange%20Suit.png",
-        caption: "Astronot Kecil Penuh Semangat",
-      },
-      {
-        src: "/Playful%20Floating%20Astronaut%20Boy.png",
-        caption: "Misi Antariksa Hafidz",
-      },
-      {
-        src: "/Confident%20Boy%20with%20Colorful%20Robot.png",
-        caption: "Sahabat Mecha Penuh Warna",
-      },
-      {
-        src: "/Robot%20Pelindung%20dan%20Anak%20Ceria.png",
-        caption: "Langkah Berani Bersama Pelindung",
-      },
-    ],
+    album: [],
   },
   openingPrayer:
     "Dengan memohon rahmat Allah SWT, kami mengundang kehadiran dan doa restu Anda.",
