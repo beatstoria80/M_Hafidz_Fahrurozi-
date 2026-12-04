@@ -34,6 +34,7 @@ interface RsvpFormProps {
   readonly totalPages: number;
   readonly prevHref: string | null;
   readonly nextHref: string | null;
+  readonly whatsappGroupUrl: string | null;
   readonly closingNote: string;
 }
 
@@ -138,6 +139,7 @@ export function RsvpForm({
   totalPages,
   prevHref,
   nextHref,
+  whatsappGroupUrl,
   closingNote,
 }: RsvpFormProps) {
   const theme = getTheme(themeId);
@@ -344,6 +346,29 @@ export function RsvpForm({
             {result.error === "SERVER" &&
               "Terjadi gangguan server. Silakan coba lagi."}
           </p>
+        )}
+
+        {whatsappGroupUrl && (
+          <a
+            href={whatsappGroupUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full border border-emerald-400/45 bg-emerald-500/15 px-6 py-3 text-sm font-bold text-emerald-200 backdrop-blur-sm transition hover:bg-emerald-500/25 active:scale-[0.98]"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-4 w-4"
+            >
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+            </svg>
+            <span>Gabung Grup WhatsApp Acara</span>
+          </a>
         )}
       </form>
 

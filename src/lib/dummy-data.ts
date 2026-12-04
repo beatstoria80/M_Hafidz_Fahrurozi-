@@ -46,6 +46,7 @@ export const HAFIDZ_INVITATION: InvitationConfig = {
     "/Robot%20Pelindung%20dan%20Anak%20Ceria.png",
   ],
   musicUrl: null,
+  whatsappGroupUrl: null,
   openingPrayer:
     "Dengan memohon rahmat Allah SWT, kami mengundang kehadiran dan doa restu Anda.",
   closingNote: "Terima kasih atas doa dan kehadirannya.",

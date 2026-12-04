@@ -76,6 +76,7 @@ export function RsvpSection({
           totalPages={summary.totalPages}
           prevHref={prevHref}
           nextHref={nextHref}
+          whatsappGroupUrl={invitation.whatsappGroupUrl ?? null}
           closingNote={invitation.closingNote}
         />
       </div>

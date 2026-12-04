@@ -32,6 +32,7 @@ export const InvitationConfigSchema = z.object({
   schedules: z.array(EventScheduleSchema).min(1),
   gallery: z.array(z.string().min(1)),
   musicUrl: z.string().nullable(),
+  whatsappGroupUrl: z.string().url().nullable().optional(),
   openingPrayer: z.string(),
   closingNote: z.string(),
   noindex: z.boolean(),
@@ -46,6 +47,7 @@ export interface InvitationConfig {
   readonly schedules: readonly EventSchedule[];
   readonly gallery: readonly string[];
   readonly musicUrl: string | null;
+  readonly whatsappGroupUrl?: string | null;
   readonly openingPrayer: string;
   readonly closingNote: string;
   readonly noindex: boolean;
