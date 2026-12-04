@@ -97,10 +97,12 @@ function saveLocalWish(slug: string, wish: SubmittedWish): void {
   const key = getStorageKey(slug);
   const current = readLocalWishes(slug);
   const next = [wish, ...current.filter((item) => item.id !== wish.id)].slice(0, 30);
+  // REFACTOR: Serialize once to keep localStorage write and snapshot cache atomic.
+  const serialized = JSON.stringify(next);
   try {
-    window.localStorage.setItem(key, JSON.stringify(next));
+    window.localStorage.setItem(key, serialized);
     cachedStorageKey = key;
-    cachedRawJson = JSON.stringify(next);
+    cachedRawJson = serialized;
     cachedParsedList = next;
     window.dispatchEvent(new Event(LOCAL_WISH_EVENT));
   } catch {
@@ -129,6 +131,17 @@ function formatWishDate(iso: string): string {
   }).format(date);
 }
 
+// REFACTOR: Guard external WhatsApp group link protocol at client boundary.
+function isSafeHttpUrl(url: string | null): url is string {
+  if (!url) return false;
+  try {
+    const protocol = new URL(url).protocol;
+    return protocol === "https:" || protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
 export function RsvpForm({
   slug,
   defaultName,
@@ -155,14 +168,17 @@ export function RsvpForm({
     () => EMPTY_LIST
   );
 
+  // REFACTOR: Only prepend localStorage fallback wishes on page 1 and avoid double-counting DB records on paginated pages.
   const mergedWishes = useMemo<readonly WishDisplayItem[]>(() => {
     const seen = new Set<string>();
     const combined: WishDisplayItem[] = [];
 
-    for (const local of localWishes) {
-      if (!seen.has(local.id)) {
-        seen.add(local.id);
-        combined.push(local);
+    if (page === 1) {
+      for (const local of localWishes) {
+        if (!seen.has(local.id)) {
+          seen.add(local.id);
+          combined.push(local);
+        }
       }
     }
     for (const serverItem of initialWishes) {
@@ -172,17 +188,19 @@ export function RsvpForm({
       }
     }
     return combined;
-  }, [localWishes, initialWishes]);
+  }, [localWishes, initialWishes, page]);
 
   const extraLocalCount = useMemo(() => {
     const serverIds = new Set(initialWishes.map((item) => item.id));
-    return localWishes.filter((item) => !serverIds.has(item.id)).length;
+    return localWishes.filter(
+      (item) => item.id.startsWith("wish-") && !serverIds.has(item.id)
+    ).length;
   }, [localWishes, initialWishes]);
 
-  const totalDisplayCount = Math.max(
-    mergedWishes.length,
-    totalServerCount + extraLocalCount
-  );
+  const totalDisplayCount =
+    totalServerCount > 0
+      ? totalServerCount + extraLocalCount
+      : Math.max(mergedWishes.length, extraLocalCount);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -348,7 +366,7 @@ export function RsvpForm({
           </p>
         )}
 
-        {whatsappGroupUrl && (
+        {isSafeHttpUrl(whatsappGroupUrl) && (
           <a
             href={whatsappGroupUrl}
             target="_blank"

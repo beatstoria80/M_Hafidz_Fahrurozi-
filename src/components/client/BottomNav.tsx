@@ -143,7 +143,8 @@ function buildSectionHref(
 
 export function BottomNav({ basePath = "/", guestName = null }: BottomNavProps) {
   const pathname = usePathname();
-  const isFamilyPage = pathname.endsWith("/family");
+  // REFACTOR: Null-safe pathname check for edge/test environments where usePathname() may be null.
+  const isFamilyPage = pathname?.endsWith("/family") ?? false;
   const [activeSectionId, setActiveSectionId] = useState<string>("home");
 
   useEffect(() => {

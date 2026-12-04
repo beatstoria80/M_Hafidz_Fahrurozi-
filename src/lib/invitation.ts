@@ -12,14 +12,27 @@ export const PersonSchema = z.object({
 });
 export type Person = z.infer<typeof PersonSchema>;
 
+// REFACTOR: Enforce http/https protocol on external URLs to block javascript:/data: URI injection.
+const HttpUrlSchema = z
+  .string()
+  .url()
+  .refine((value) => {
+    try {
+      const protocol = new URL(value).protocol;
+      return protocol === "https:" || protocol === "http:";
+    } catch {
+      return false;
+    }
+  }, "URL must use http or https protocol");
+
 export const EventScheduleSchema = z.object({
   title: z.string().min(1),
   startsAtIso: z.string().min(1),
   timeLabel: z.string().min(1),
   venueName: z.string().min(1),
   address: z.string().min(1),
-  mapsUrl: z.string().url(),
-  mapsEmbedUrl: z.string().url().optional(),
+  mapsUrl: HttpUrlSchema,
+  mapsEmbedUrl: HttpUrlSchema.optional(),
 });
 export type EventSchedule = z.infer<typeof EventScheduleSchema>;
 
@@ -55,7 +68,7 @@ export const InvitationConfigSchema = z.object({
   schedules: z.array(EventScheduleSchema).min(1),
   gallery: z.array(z.string().min(1)),
   musicUrl: z.string().nullable(),
-  whatsappGroupUrl: z.string().url().nullable().optional(),
+  whatsappGroupUrl: HttpUrlSchema.nullable().optional(),
   family: FamilyBioSchema.optional(),
   openingPrayer: z.string(),
   closingNote: z.string(),

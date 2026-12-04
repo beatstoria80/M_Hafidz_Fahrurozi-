@@ -12,8 +12,18 @@ interface MapsModalButtonProps {
 const DEFAULT_MAPS_EMBED_URL =
   "https://www.google.com/maps/embed?origin=mfe&pb=!1m4!3m2!1m1!4s17875854674840604749!6i17!3m1!1sid!5m1!1sid";
 
+// REFACTOR: Guard href/src URLs at the client boundary so non-http(s) schemes cannot execute.
+function isSafeHttpUrl(url: string): boolean {
+  try {
+    const protocol = new URL(url).protocol;
+    return protocol === "https:" || protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
 function resolveEmbedUrl(mapsEmbedUrl: string | undefined, address: string): string {
-  if (mapsEmbedUrl) return mapsEmbedUrl;
+  if (mapsEmbedUrl && isSafeHttpUrl(mapsEmbedUrl)) return mapsEmbedUrl;
   const trimmed = address.trim();
   if (trimmed.length > 0) {
     return `https://maps.google.com/maps?q=${encodeURIComponent(trimmed)}&hl=id&z=17&output=embed`;
@@ -29,6 +39,7 @@ export function MapsModalButton({
 }: MapsModalButtonProps) {
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const embedSrc = resolveEmbedUrl(mapsEmbedUrl, address);
+  const safeMapsHref = isSafeHttpUrl(mapsUrl) ? mapsUrl : "https://maps.google.com";
 
   useEffect(() => {
     if (!isOpen) return;
@@ -126,7 +137,7 @@ export function MapsModalButton({
                 Tutup
               </button>
               <a
-                href={mapsUrl}
+                href={safeMapsHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setIsOpen(false)}
