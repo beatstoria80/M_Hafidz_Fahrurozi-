@@ -50,12 +50,12 @@ export const getInvitation = cache(
     }
 
     const row = await db.invitation.findUnique({ where: { slug } });
-    if (!row) return null;
+    if (!row) return findDummyInvitation(slug);
 
     const parsed = InvitationConfigSchema.safeParse(row.config);
     if (!parsed.success) {
       console.error("Invalid InvitationConfig in DB for slug:", slug, parsed.error.flatten());
-      return null;
+      return findDummyInvitation(slug);
     }
 
     return parsed.data;
@@ -208,6 +208,16 @@ export async function listInvitations(): Promise<
     orderBy: { createdAt: "desc" },
     include: { _count: { select: { rsvps: true } } },
   });
+
+  if (rows.length === 0) {
+    return DUMMY_INVITATIONS.map((inv) => ({
+      slug: inv.slug,
+      eventType: inv.eventType,
+      themeId: inv.themeId,
+      title: inv.people.map((p) => p.nickname).join(" & "),
+      rsvpCount: 0,
+    }));
+  }
 
   return rows.map((row) => {
     const parsed = InvitationConfigSchema.safeParse(row.config);
