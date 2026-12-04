@@ -23,6 +23,29 @@ export const EventScheduleSchema = z.object({
 });
 export type EventSchedule = z.infer<typeof EventScheduleSchema>;
 
+export const FamilyMemberSchema = z.object({
+  id: z.string().min(1),
+  role: z.string().min(1),
+  callsign: z.string().min(1),
+  name: z.string().min(1),
+  note: z.string().optional(),
+});
+export type FamilyMember = z.infer<typeof FamilyMemberSchema>;
+
+export const FamilyPhotoSchema = z.object({
+  src: z.string().min(1),
+  caption: z.string().min(1),
+});
+export type FamilyPhoto = z.infer<typeof FamilyPhotoSchema>;
+
+export const FamilyBioSchema = z.object({
+  headline: z.string().min(1),
+  biography: z.string().min(1),
+  members: z.array(FamilyMemberSchema).min(1),
+  album: z.array(FamilyPhotoSchema),
+});
+export type FamilyBio = z.infer<typeof FamilyBioSchema>;
+
 export const InvitationConfigSchema = z.object({
   slug: z.string().min(1),
   eventType: EventTypeSchema,
@@ -33,6 +56,7 @@ export const InvitationConfigSchema = z.object({
   gallery: z.array(z.string().min(1)),
   musicUrl: z.string().nullable(),
   whatsappGroupUrl: z.string().url().nullable().optional(),
+  family: FamilyBioSchema.optional(),
   openingPrayer: z.string(),
   closingNote: z.string(),
   noindex: z.boolean(),
@@ -48,6 +72,7 @@ export interface InvitationConfig {
   readonly gallery: readonly string[];
   readonly musicUrl: string | null;
   readonly whatsappGroupUrl?: string | null;
+  readonly family?: FamilyBio;
   readonly openingPrayer: string;
   readonly closingNote: string;
   readonly noindex: boolean;

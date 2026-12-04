@@ -28,8 +28,8 @@ export const HAFIDZ_INVITATION: InvitationConfig = {
   schedules: [
     {
       title: "Walimatul Khitan",
-      startsAtIso: "2026-12-20T10:00:00+07:00",
-      timeLabel: "10:00 WIB s.d. selesai",
+      startsAtIso: "2026-12-20T09:00:00+07:00",
+      timeLabel: "09:00 WIB s.d. selesai",
       venueName: "Lokasi Acara",
       address: "Jln. Raya Tanjungsari No. 195, samping Tahu Yunyun",
       mapsUrl: "https://maps.app.goo.gl/M6mCSoXMKFS4D83b8?g_st=aw",
@@ -47,6 +47,74 @@ export const HAFIDZ_INVITATION: InvitationConfig = {
   ],
   musicUrl: null,
   whatsappGroupUrl: null,
+  family: {
+    headline: "Keluarga Besar Muhammad Hafidz Fahrurozi",
+    biography:
+      "Dalam misi besar menuju fase kehidupan yang lebih mandiri dan sholeh, Hafidz tidak melangkah sendirian. Di balik senyum ceria sang penjelajah kecil, ada doa hangat dari Ibu dan Ayah, semangat dari Kakak, serta restu dan kasih sayang Kakek dan Nenek sebagai kru utama keluarga.",
+    members: [
+      {
+        id: "ayah",
+        role: "Ayah",
+        callsign: "Commander",
+        name: "Bapak (Nama Ayah)",
+        note: "Pemimpin misi, pembimbing & teladan keluarga",
+      },
+      {
+        id: "ibu",
+        role: "Ibu",
+        callsign: "Co-Pilot",
+        name: "Ibu (Nama Ibu)",
+        note: "Sumber cinta, doa tulus & kehangatan rumah",
+      },
+      {
+        id: "kakak",
+        role: "Kakak",
+        callsign: "Navigator",
+        name: "Kakak (Nama Kakak)",
+        note: "Sahabat bertualang & penyemangat Hafidz",
+      },
+      {
+        id: "kakek",
+        role: "Kakek",
+        callsign: "Senior Mentor",
+        name: "Kakek (Nama Kakek)",
+        note: "Penjaga hikmah & panutan lintas generasi",
+      },
+      {
+        id: "nenek",
+        role: "Nenek",
+        callsign: "Guardian",
+        name: "Nenek (Nama Nenek)",
+        note: "Pelita kasih sayang & doa restu keluarga",
+      },
+    ],
+    album: [
+      {
+        src: "/Bocah%20dan%20Robot%20Mecha%20Raksasa.png",
+        caption: "Hafidz & Robot Mecha — Siap Menjelajah",
+      },
+      {
+        src: "/Robot%20Ceria%20dan%20Anak%20Membuat%20Hati.png",
+        caption: "Salam Cinta dari Kru Ceria",
+      },
+      {
+        src: "/Cheerful%20Young%20Astronaut%20in%20Orange%20Suit.png",
+        caption: "Astronot Kecil Penuh Semangat",
+      },
+      {
+        src: "/Playful%20Floating%20Astronaut%20Boy.png",
+        caption: "Misi Antariksa Hafidz",
+      },
+      {
+        src: "/Confident%20Boy%20with%20Colorful%20Robot.png",
+        caption: "Sahabat Mecha Penuh Warna",
+      },
+      {
+        src: "/Robot%20Pelindung%20dan%20Anak%20Ceria.png",
+        caption: "Langkah Berani Bersama Pelindung",
+      },
+    ],
+  },
   openingPrayer:
     "Dengan memohon rahmat Allah SWT, kami mengundang kehadiran dan doa restu Anda.",
   closingNote: "Terima kasih atas doa dan kehadirannya.",

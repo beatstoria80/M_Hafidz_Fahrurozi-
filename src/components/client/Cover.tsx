@@ -24,11 +24,18 @@ const OPENING_FALLBACK_IMAGE = "/Bocah%20dan%20Robot%20Mecha%20Raksasa.png";
 interface CoverProps {
   readonly invitation: InvitationConfig;
   readonly guestName?: string | null;
+  readonly initialOpened?: boolean;
   readonly children?: ReactNode;
 }
 
-export function Cover({ invitation, children }: CoverProps) {
-  const [phase, setPhase] = useState<StagePhase>("idle");
+export function Cover({
+  invitation,
+  initialOpened = false,
+  children,
+}: CoverProps) {
+  const [phase, setPhase] = useState<StagePhase>(
+    initialOpened ? "opened" : "idle"
+  );
   const [isOpeningVideoReady, setIsOpeningVideoReady] = useState<boolean>(false);
   const openingVideoRef = useRef<HTMLVideoElement | null>(null);
   const touchStartYRef = useRef<number | null>(null);
@@ -53,7 +60,15 @@ export function Cover({ invitation, children }: CoverProps) {
   const replayIntro = useCallback(() => {
     setIsOpeningVideoReady(false);
     setPhase("idle");
-    window.scrollTo({ top: 0, behavior: "instant" });
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has("open") || url.hash) {
+        url.searchParams.delete("open");
+        url.hash = "";
+        window.history.replaceState(null, "", url.pathname + url.search);
+      }
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
   }, []);
 
   useEffect(() => {

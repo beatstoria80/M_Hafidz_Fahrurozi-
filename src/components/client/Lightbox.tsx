@@ -6,9 +6,10 @@ import { useEffect, useState } from "react";
 interface LightboxProps {
   readonly images: readonly string[];
   readonly altPrefix: string;
+  readonly captions?: readonly string[];
 }
 
-export function Lightbox({ images, altPrefix }: LightboxProps) {
+export function Lightbox({ images, altPrefix, captions }: LightboxProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
   useEffect(() => {
@@ -34,22 +35,32 @@ export function Lightbox({ images, altPrefix }: LightboxProps) {
   return (
     <>
       <div className="grid grid-cols-2 gap-3">
-        {images.map((src, index) => (
-          <button
-            key={`${src}-${index}`}
-            type="button"
-            onClick={() => setActiveIndex(index)}
-            className="group relative aspect-[3/4] overflow-hidden rounded-2xl bg-white shadow-lg transition active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-amber-400"
-          >
-            <Image
-              src={src}
-              alt={`${altPrefix} ${index + 1}`}
-              fill
-              unoptimized
-              className="object-contain transition duration-300 group-hover:scale-105"
-            />
-          </button>
-        ))}
+        {images.map((src, index) => {
+          const caption = captions?.[index];
+          return (
+            <button
+              key={`${src}-${index}`}
+              type="button"
+              onClick={() => setActiveIndex(index)}
+              className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-lg transition active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-amber-400"
+            >
+              <div className="relative aspect-[3/4] w-full overflow-hidden">
+                <Image
+                  src={src}
+                  alt={caption ?? `${altPrefix} ${index + 1}`}
+                  fill
+                  unoptimized
+                  className="object-contain transition duration-300 group-hover:scale-105"
+                />
+              </div>
+              {caption && (
+                <span className="w-full bg-[#110c32] px-2.5 py-1.5 text-center text-[11px] leading-tight font-medium text-amber-100">
+                  {caption}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
 
       {activeIndex !== null && (
@@ -67,12 +78,18 @@ export function Lightbox({ images, altPrefix }: LightboxProps) {
             <div className="relative aspect-[3/4] max-h-[72dvh] w-full overflow-hidden rounded-2xl border border-white/15 bg-white">
               <Image
                 src={images[activeIndex]}
-                alt={`${altPrefix} ${activeIndex + 1}`}
+                alt={captions?.[activeIndex] ?? `${altPrefix} ${activeIndex + 1}`}
                 fill
                 unoptimized
                 className="object-contain"
               />
             </div>
+
+            {captions?.[activeIndex] && (
+              <p className="text-center text-xs font-medium text-amber-200">
+                {captions[activeIndex]}
+              </p>
+            )}
 
             <div className="flex w-full items-center justify-between gap-2 text-xs font-semibold text-white">
               <button

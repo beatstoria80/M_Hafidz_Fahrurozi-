@@ -9,6 +9,7 @@ interface HomePageProps {
   searchParams: Promise<{
     to?: string | string[];
     wishesPage?: string | string[];
+    open?: string | string[];
   }>;
 }
 
@@ -32,12 +33,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function HomeContent({ searchParams }: HomePageProps) {
-  const { to, wishesPage } = await searchParams;
+  const { to, wishesPage, open } = await searchParams;
   return (
     <InvitationView
       slug={PRIMARY_INVITATION_SLUG}
       to={to}
       wishesPage={wishesPage}
+      open={open}
       basePath="/"
     />
   );

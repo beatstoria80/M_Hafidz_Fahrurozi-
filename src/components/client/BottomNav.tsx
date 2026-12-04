@@ -1,11 +1,18 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactElement } from "react";
 
 interface NavItem {
   readonly id: string;
   readonly label: string;
   readonly icon: ReactElement;
+}
+
+interface BottomNavProps {
+  readonly basePath?: string;
+  readonly guestName?: string | null;
 }
 
 const NAV_ITEMS: readonly NavItem[] = [
@@ -92,22 +99,67 @@ const NAV_ITEMS: readonly NavItem[] = [
       </svg>
     ),
   },
+  {
+    id: "family",
+    label: "Family",
+    icon: (
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="h-[18px] w-[18px]"
+      >
+        <circle cx="9" cy="9" r="4.5" />
+        <rect x="6" y="7" width="6" height="3.2" rx="1.6" />
+        <path d="M4 19c1-2.5 2.8-3.8 5-3.8s4 1.3 5 3.8" />
+        <circle cx="17.5" cy="10.5" r="3" />
+        <path d="M15.5 18.5c.6-1.6 1.7-2.4 3-2.4 1.1 0 2 .6 2.5 1.8" />
+      </svg>
+    ),
+  },
 ];
 
-export function BottomNav() {
-  const [activeId, setActiveId] = useState<string>("home");
+function buildFamilyHref(basePath: string, guestName: string | null): string {
+  const prefix = basePath === "/" ? "" : basePath;
+  if (!guestName) return `${prefix}/family`;
+  const params = new URLSearchParams({ to: guestName });
+  return `${prefix}/family?${params.toString()}`;
+}
+
+function buildSectionHref(
+  basePath: string,
+  sectionId: string,
+  guestName: string | null
+): string {
+  const params = new URLSearchParams();
+  params.set("open", "1");
+  if (guestName) params.set("to", guestName);
+  return `${basePath}?${params.toString()}#${sectionId}`;
+}
+
+export function BottomNav({ basePath = "/", guestName = null }: BottomNavProps) {
+  const pathname = usePathname();
+  const isFamilyPage = pathname.endsWith("/family");
+  const [activeSectionId, setActiveSectionId] = useState<string>("home");
 
   useEffect(() => {
-    const sections = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(
-      (el): el is HTMLElement => el !== null
-    );
+    if (isFamilyPage) return;
+
+    const sectionIds = ["home", "acara", "galeri", "rsvp"];
+    const sections = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
     if (sections.length === 0) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            setActiveId(entry.target.id);
+            setActiveSectionId(entry.target.id);
           }
         }
       },
@@ -118,26 +170,57 @@ export function BottomNav() {
       observer.observe(section);
     }
     return () => observer.disconnect();
-  }, []);
+  }, [isFamilyPage]);
+
+  const activeId = isFamilyPage ? "family" : activeSectionId;
+  const familyHref = buildFamilyHref(basePath, guestName);
+
+  const itemClassName = (isActive: boolean) =>
+    `flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1 text-[10px] leading-tight font-semibold transition active:scale-95 ${
+      isActive
+        ? "bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 shadow-sm"
+        : "text-slate-300 hover:bg-white/10"
+    }`;
 
   return (
     <nav
       aria-label="Navigasi bagian undangan"
       className="fixed bottom-0 left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2 border-t border-white/10 bg-[#07051a]/55 px-1.5 pt-1 pb-[max(0.4rem,env(safe-area-inset-bottom))] backdrop-blur-md"
     >
-      <ul className="grid grid-cols-4 gap-1 text-center">
+      <ul className="grid grid-cols-5 gap-1 text-center">
         {NAV_ITEMS.map((item) => {
           const isActive = activeId === item.id;
+          if (item.id === "family") {
+            return (
+              <li key={item.id}>
+                <Link href={familyHref} className={itemClassName(isActive)}>
+                  {item.icon}
+                  <span>{item.label}</span>
+                </Link>
+              </li>
+            );
+          }
+
+          if (isFamilyPage) {
+            return (
+              <li key={item.id}>
+                <Link
+                  href={buildSectionHref(basePath, item.id, guestName)}
+                  className={itemClassName(isActive)}
+                >
+                  {item.icon}
+                  <span>{item.label}</span>
+                </Link>
+              </li>
+            );
+          }
+
           return (
             <li key={item.id}>
               <a
                 href={`#${item.id}`}
-                onClick={() => setActiveId(item.id)}
-                className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1 text-[10px] leading-tight font-semibold transition active:scale-95 ${
-                  isActive
-                    ? "bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 shadow-sm"
-                    : "text-slate-300 hover:bg-white/10"
-                }`}
+                onClick={() => setActiveSectionId(item.id)}
+                className={itemClassName(isActive)}
               >
                 {item.icon}
                 <span>{item.label}</span>
