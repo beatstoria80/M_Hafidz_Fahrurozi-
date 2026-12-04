@@ -194,7 +194,11 @@ export function BottomNav({ basePath = "/", guestName = null }: BottomNavProps) 
           if (item.id === "family") {
             return (
               <li key={item.id}>
-                <Link href={familyHref} className={itemClassName(isActive)}>
+                <Link
+                  href={familyHref}
+                  prefetch
+                  className={itemClassName(isActive)}
+                >
                   {item.icon}
                   <span>{item.label}</span>
                 </Link>
@@ -207,6 +211,7 @@ export function BottomNav({ basePath = "/", guestName = null }: BottomNavProps) 
               <li key={item.id}>
                 <Link
                   href={buildSectionHref(basePath, item.id, guestName)}
+                  prefetch
                   className={itemClassName(isActive)}
                 >
                   {item.icon}

@@ -42,6 +42,32 @@ function hasDatabaseUrl(): boolean {
   return Boolean(process.env.DATABASE_URL && process.env.DATABASE_URL.trim().length > 0);
 }
 
+const DB_TIMEOUT_MS = 2000;
+const DB_COOLDOWN_MS = 30_000;
+let dbCooldownUntil = 0;
+
+function shouldSkipDbTemporarily(): boolean {
+  return Date.now() < dbCooldownUntil;
+}
+
+function markDbCooldown(): void {
+  dbCooldownUntil = Date.now() + DB_COOLDOWN_MS;
+}
+
+async function withDbTimeout<T>(promise: Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error("DB_TIMEOUT")), DB_TIMEOUT_MS);
+      }),
+    ]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
+
 function buildDummyRsvpSummary(
   slug: string,
   safePage: number,
@@ -71,12 +97,14 @@ function buildDummyRsvpSummary(
 // Dedupe fetch dalam satu request render (generateMetadata + page).
 export const getInvitation = cache(
   async (slug: string): Promise<InvitationConfig | null> => {
-    if (!hasDatabaseUrl()) {
+    if (!hasDatabaseUrl() || shouldSkipDbTemporarily()) {
       return findDummyInvitation(slug);
     }
 
     try {
-      const row = await db.invitation.findUnique({ where: { slug } });
+      const row = await withDbTimeout(
+        db.invitation.findUnique({ where: { slug } })
+      );
       if (!row) return findDummyInvitation(slug);
 
       const parsed = InvitationConfigSchema.safeParse(row.config);
@@ -87,6 +115,7 @@ export const getInvitation = cache(
 
       return parsed.data;
     } catch (error) {
+      markDbCooldown();
       console.error("Database read failed in getInvitation, falling back to config:", error);
       return findDummyInvitation(slug);
     }
@@ -100,25 +129,27 @@ export async function getRsvps(
 ): Promise<RsvpSummary> {
   const safePage = Math.max(1, page);
 
-  if (!hasDatabaseUrl()) {
+  if (!hasDatabaseUrl() || shouldSkipDbTemporarily()) {
     return buildDummyRsvpSummary(slug, safePage, pageSize);
   }
 
   try {
-    const [total, grouped, rows] = await Promise.all([
-      db.rsvp.count({ where: { slug } }),
-      db.rsvp.groupBy({
-        by: ["status"],
-        where: { slug },
-        _count: { _all: true },
-      }),
-      db.rsvp.findMany({
-        where: { slug },
-        orderBy: { createdAt: "desc" },
-        skip: (safePage - 1) * pageSize,
-        take: pageSize,
-      }),
-    ]);
+    const [total, grouped, rows] = await withDbTimeout(
+      Promise.all([
+        db.rsvp.count({ where: { slug } }),
+        db.rsvp.groupBy({
+          by: ["status"],
+          where: { slug },
+          _count: { _all: true },
+        }),
+        db.rsvp.findMany({
+          where: { slug },
+          orderBy: { createdAt: "desc" },
+          skip: (safePage - 1) * pageSize,
+          take: pageSize,
+        }),
+      ])
+    );
 
     let hadir = 0;
     let tidakHadir = 0;
@@ -150,6 +181,7 @@ export async function getRsvps(
       totalPages,
     };
   } catch (error) {
+    markDbCooldown();
     console.error("Database read failed in getRsvps, falling back to local data:", error);
     return buildDummyRsvpSummary(slug, safePage, pageSize);
   }
@@ -201,8 +233,10 @@ export async function updateInvitationConfig(
         config: jsonConfig,
       },
     });
+    dbCooldownUntil = 0;
     return true;
   } catch (error) {
+    markDbCooldown();
     console.error("Database write failed in updateInvitationConfig:", error);
     return false;
   }
@@ -217,7 +251,7 @@ export async function listInvitations(): Promise<
     readonly rsvpCount: number;
   }[]
 > {
-  if (!hasDatabaseUrl()) {
+  if (!hasDatabaseUrl() || shouldSkipDbTemporarily()) {
     return DUMMY_INVITATIONS.map((inv) => ({
       slug: inv.slug,
       eventType: inv.eventType,
@@ -228,10 +262,12 @@ export async function listInvitations(): Promise<
   }
 
   try {
-    const rows = await db.invitation.findMany({
-      orderBy: { createdAt: "desc" },
-      include: { _count: { select: { rsvps: true } } },
-    });
+    const rows = await withDbTimeout(
+      db.invitation.findMany({
+        orderBy: { createdAt: "desc" },
+        include: { _count: { select: { rsvps: true } } },
+      })
+    );
 
     if (rows.length === 0) {
       return DUMMY_INVITATIONS.map((inv) => ({
@@ -257,6 +293,7 @@ export async function listInvitations(): Promise<
       };
     });
   } catch (error) {
+    markDbCooldown();
     console.error("Database read failed in listInvitations, falling back to config:", error);
     return DUMMY_INVITATIONS.map((inv) => ({
       slug: inv.slug,
