@@ -109,7 +109,7 @@ export function TopMenu({ gifts }: TopMenuProps) {
                     Gift
                   </p>
                   <p className="text-[11px] text-white/65">
-                    Kirim angpao & rekening
+                    Kirim gift & rekening
                   </p>
                 </div>
               </button>
@@ -203,7 +203,7 @@ export function TopMenu({ gifts }: TopMenuProps) {
                 id="gift-modal-title"
                 className="mt-3 font-serif text-xl font-semibold text-amber-200"
               >
-                Kirim Gift / Angpao
+                Kirim Gift
               </h3>
               <p className="mt-1 text-xs leading-relaxed text-white/75">
                 Doa restu Anda sudah merupakan hadiah terindah. Bagi yang ingin mengirim tanda kasih, silakan melalui rekening berikut:

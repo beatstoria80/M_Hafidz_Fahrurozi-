@@ -98,15 +98,12 @@ export async function FamilyView({ slug, to, basePath }: FamilyViewProps) {
           {/* Family Crew Roster (Ayah, Ibu, Kakak, Kakek, Nenek) */}
           <section aria-labelledby="family-crew-heading">
             <div className="mb-3.5 text-center">
-              <p className="text-xs font-bold tracking-[0.22em] uppercase text-amber-300 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+              <p
+                id="family-crew-heading"
+                className="text-xs font-bold tracking-[0.22em] uppercase text-amber-300 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]"
+              >
                 Astronauts Crew
               </p>
-              <h2
-                id="family-crew-heading"
-                className="mt-1 font-serif text-2xl font-semibold text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]"
-              >
-                Data Keluarga
-              </h2>
             </div>
 
             <ul className="space-y-3">
