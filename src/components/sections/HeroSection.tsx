@@ -27,7 +27,7 @@ export function HeroSection({ invitation, guestName }: HeroSectionProps) {
   return (
     <section
       id="home"
-      className="scroll-mt-16 px-1 pt-3 pb-1 text-center text-white"
+      className="scroll-mt-16 px-1 pt-9 pb-1 text-center text-white sm:pt-10"
     >
       <div className="flex justify-center">
         <p

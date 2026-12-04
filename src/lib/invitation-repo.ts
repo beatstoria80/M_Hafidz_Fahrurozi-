@@ -38,6 +38,55 @@ function normalizeStatus(raw: string): RsvpStatus {
   return "RAGU";
 }
 
+const LEGACY_MEDIA_URL_MAP: Readonly<Record<string, string>> = {
+  "/Bocah%20dan%20Robot%20Mecha%20Raksasa.png": "/bocah-robot-mecha.png",
+  "/Bocah dan Robot Mecha Raksasa.png": "/bocah-robot-mecha.png",
+  "/Cheerful%20Young%20Astronaut%20in%20Orange%20Suit.png": "/cheerful-young-astronaut.png",
+  "/Cheerful Young Astronaut in Orange Suit.png": "/cheerful-young-astronaut.png",
+  "/Confident%20Boy%20with%20Colorful%20Robot.png": "/confident-boy-robot.png",
+  "/Confident Boy with Colorful Robot.png": "/confident-boy-robot.png",
+  "/Keluarga%20Ceria%20di%20Latar%20Hijau.png": "/keluarga-ceria.png",
+  "/Keluarga Ceria di Latar Hijau.png": "/keluarga-ceria.png",
+  "/Playful%20Floating%20Astronaut%20Boy.png": "/playful-floating-astronaut.png",
+  "/Playful Floating Astronaut Boy.png": "/playful-floating-astronaut.png",
+  "/Robot%20Ceria%20dan%20Anak%20Membuat%20Hati.png": "/robot-ceria-anak-hati.png",
+  "/Robot Ceria dan Anak Membuat Hati.png": "/robot-ceria-anak-hati.png",
+  "/Robot%20Pelindung%20dan%20Anak%20Ceria.png": "/robot-pelindung-anak.png",
+  "/Robot Pelindung dan Anak Ceria.png": "/robot-pelindung-anak.png",
+};
+
+function normalizeMediaUrl(url: string): string {
+  return LEGACY_MEDIA_URL_MAP[url] ?? url;
+}
+
+function normalizeInvitationMedia(config: InvitationConfig): InvitationConfig {
+  return {
+    ...config,
+    people: config.people.map((person) => ({
+      ...person,
+      photoUrl: normalizeMediaUrl(person.photoUrl),
+    })),
+    gallery: config.gallery.map(normalizeMediaUrl),
+    galleryMedia: config.galleryMedia?.map((item) => ({
+      ...item,
+      url: normalizeMediaUrl(item.url),
+    })),
+    family: config.family
+      ? {
+          ...config.family,
+          members: config.family.members.map((member) => ({
+            ...member,
+            photoUrl: member.photoUrl ? normalizeMediaUrl(member.photoUrl) : undefined,
+          })),
+          album: config.family.album.map((item) => ({
+            ...item,
+            src: normalizeMediaUrl(item.src),
+          })),
+        }
+      : undefined,
+  };
+}
+
 function hasDatabaseUrl(): boolean {
   return Boolean(process.env.DATABASE_URL && process.env.DATABASE_URL.trim().length > 0);
 }
@@ -116,7 +165,7 @@ export const getInvitation = cache(
         return findDummyInvitation(slug);
       }
 
-      return parsed.data;
+      return normalizeInvitationMedia(parsed.data);
     } catch (error) {
       markDbCooldown();
       console.error("Database read failed in getInvitation, falling back to config:", error);
@@ -211,7 +260,7 @@ export async function updateInvitationConfig(
       : null;
     const baseConfig =
       baseConfigParsed && baseConfigParsed.success
-        ? baseConfigParsed.data
+        ? normalizeInvitationMedia(baseConfigParsed.data)
         : findDummyInvitation(slug);
     if (!baseConfig) return false;
 

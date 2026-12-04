@@ -22,6 +22,10 @@ const FAN_TRANSFORMS = [
   "rotate-10 translate-x-4 translate-y-2 z-30",
 ] as const;
 
+function toVideoPreviewUrl(url: string): string {
+  return url.includes("#") ? url : `${url}#t=0.1`;
+}
+
 function SpaceDeckIcon({ kind }: { readonly kind: "photo" | "video" }) {
   if (kind === "photo") {
     return (
@@ -148,7 +152,7 @@ export function PokerMediaDeck({
                   ) : (
                     <div className="relative flex h-full w-full items-center justify-center bg-gradient-to-b from-[#1a124d] to-[#0b0724]">
                       <video
-                        src={item.url}
+                        src={toVideoPreviewUrl(item.url)}
                         muted
                         playsInline
                         preload="metadata"

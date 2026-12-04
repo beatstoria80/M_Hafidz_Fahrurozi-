@@ -21,7 +21,7 @@ const LOOP_START_SEC = 1.0;
 const LOOP_END_SEC = 5.0;
 const LAUNCH_START_SEC = 5.0;
 const LAUNCH_END_SEC = 15.5;
-const OPENING_FALLBACK_IMAGE = "/Bocah%20dan%20Robot%20Mecha%20Raksasa.png";
+const OPENING_FALLBACK_IMAGE = "/bocah-robot-mecha.png";
 
 interface CoverProps {
   readonly invitation: InvitationConfig;

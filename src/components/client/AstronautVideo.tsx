@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 interface AstronautVideoProps {
   readonly className?: string;
@@ -22,13 +22,23 @@ function getShouldUseCanvasFallback(): boolean {
 }
 
 export function AstronautVideo({ className = "" }: AstronautVideoProps) {
-  const useCanvasFallback = useSyncExternalStore(
+  const prefersCanvasFallback = useSyncExternalStore(
     emptySubscribe,
     getShouldUseCanvasFallback,
     () => false
   );
+  const [webmFailed, setWebmFailed] = useState(false);
+  const useCanvasFallback = prefersCanvasFallback || webmFailed;
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const webmVideoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    if (useCanvasFallback) return;
+    const webmVideo = webmVideoRef.current;
+    if (!webmVideo) return;
+    void webmVideo.play().catch(() => undefined);
+  }, [useCanvasFallback]);
 
   useEffect(() => {
     if (!useCanvasFallback) return;
@@ -99,7 +109,7 @@ export function AstronautVideo({ className = "" }: AstronautVideoProps) {
           muted
           playsInline
           preload="auto"
-          className="hidden"
+          className="pointer-events-none absolute h-px w-px opacity-0"
         />
         <canvas
           ref={canvasRef}
@@ -112,6 +122,7 @@ export function AstronautVideo({ className = "" }: AstronautVideoProps) {
   return (
     <div className={className} aria-hidden="true">
       <video
+        ref={webmVideoRef}
         src="/astronauts.webm"
         autoPlay
         loop
@@ -119,6 +130,7 @@ export function AstronautVideo({ className = "" }: AstronautVideoProps) {
         playsInline
         preload="auto"
         disablePictureInPicture
+        onError={() => setWebmFailed(true)}
         className="h-full w-full object-contain object-left drop-shadow-[0_10px_24px_rgba(0,0,0,0.45)]"
       />
     </div>

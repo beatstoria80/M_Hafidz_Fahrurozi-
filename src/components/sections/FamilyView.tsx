@@ -81,7 +81,7 @@ export async function FamilyView({ slug, to, basePath }: FamilyViewProps) {
 
             <div className="animate-float-gentle relative mx-auto -mt-6 aspect-square w-[265px] sm:w-[295px]">
               <Image
-                src="/Keluarga%20Ceria%20di%20Latar%20Hijau.png"
+                src="/keluarga-ceria.png"
                 alt={family.headline}
                 fill
                 priority
