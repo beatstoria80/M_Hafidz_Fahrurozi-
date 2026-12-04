@@ -11,6 +11,7 @@ import {
   removeGalleryMedia,
   removeGiftAccount,
   replyToWish,
+  updateGiftAccount,
 } from "@/actions/admin";
 import { isConstantTimeMatch } from "@/lib/auth";
 import { HAFIDZ_INVITATION, PRIMARY_INVITATION_SLUG } from "@/lib/dummy-data";
@@ -36,6 +37,7 @@ const StatusParamSchema = z
     "media_added",
     "media_removed",
     "gift_added",
+    "gift_updated",
     "gift_removed",
     "invalid_input",
     "save_failed",
@@ -48,6 +50,7 @@ const STATUS_MESSAGES: Record<string, string> = {
   media_added: "Foto/video baru berhasil ditambahkan ke galeri.",
   media_removed: "Aset galeri berhasil dihapus.",
   gift_added: "Data rekening gift berhasil ditambahkan.",
+  gift_updated: "Data rekening gift berhasil diperbarui.",
   gift_removed: "Data rekening gift berhasil dihapus.",
   invalid_input: "Periksa kembali format input (URL harus diawali / atau https://).",
   save_failed: "Gagal menyimpan perubahan konfigurasi.",
@@ -481,27 +484,105 @@ async function AdminContent({ searchParams }: AdminPageProps) {
             </div>
           </form>
 
-          <ul className="mt-4 space-y-2">
+          <ul className="mt-4 space-y-3">
             {giftList.map((gift) => (
               <li
                 key={gift.id}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/25 px-4 py-3 text-xs"
+                className="rounded-2xl border border-white/10 bg-black/25 p-4 text-xs"
               >
-                <div>
-                  <p className="font-bold text-amber-300">{gift.bankName}</p>
-                  <p className="font-mono text-sm font-bold text-white">
-                    {gift.accountNumber}
-                  </p>
-                  <p className="text-white/75">a.n. {gift.accountHolder}</p>
-                </div>
-                <form action={removeGiftAccount}>
+                <form
+                  action={updateGiftAccount}
+                  className="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
+                >
+                  <input type="hidden" name="slug" value={activeInv.slug} />
+                  <input type="hidden" name="itemId" value={gift.id} />
+                  <div>
+                    <label
+                      htmlFor={`gift-bank-${gift.id}`}
+                      className="mb-1 block text-[10px] font-bold uppercase text-amber-300"
+                    >
+                      Bank / E-Wallet
+                    </label>
+                    <input
+                      id={`gift-bank-${gift.id}`}
+                      name="bankName"
+                      type="text"
+                      required
+                      maxLength={40}
+                      defaultValue={gift.bankName}
+                      className="min-h-[40px] w-full rounded-xl border border-white/20 bg-black/35 px-3 text-xs text-white focus:border-amber-300 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor={`gift-num-${gift.id}`}
+                      className="mb-1 block text-[10px] font-bold uppercase text-amber-300"
+                    >
+                      Nomor Rekening
+                    </label>
+                    <input
+                      id={`gift-num-${gift.id}`}
+                      name="accountNumber"
+                      type="text"
+                      required
+                      minLength={4}
+                      maxLength={40}
+                      defaultValue={gift.accountNumber}
+                      className="min-h-[40px] w-full rounded-xl border border-white/20 bg-black/35 px-3 font-mono text-xs text-white focus:border-amber-300 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor={`gift-holder-${gift.id}`}
+                      className="mb-1 block text-[10px] font-bold uppercase text-amber-300"
+                    >
+                      Atas Nama
+                    </label>
+                    <input
+                      id={`gift-holder-${gift.id}`}
+                      name="accountHolder"
+                      type="text"
+                      required
+                      minLength={2}
+                      maxLength={80}
+                      defaultValue={gift.accountHolder}
+                      className="min-h-[40px] w-full rounded-xl border border-white/20 bg-black/35 px-3 text-xs text-white focus:border-amber-300 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor={`gift-note-${gift.id}`}
+                      className="mb-1 block text-[10px] font-bold uppercase text-amber-300"
+                    >
+                      Catatan
+                    </label>
+                    <input
+                      id={`gift-note-${gift.id}`}
+                      name="note"
+                      type="text"
+                      maxLength={160}
+                      defaultValue={gift.note ?? ""}
+                      placeholder="Catatan (opsional)"
+                      className="min-h-[40px] w-full rounded-xl border border-white/20 bg-black/35 px-3 text-xs text-white placeholder:text-white/40 focus:border-amber-300 focus:outline-none"
+                    />
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 pt-1 sm:col-span-2">
+                    <button
+                      type="submit"
+                      className="min-h-[38px] rounded-full bg-amber-300 px-4 py-1.5 text-xs font-bold text-slate-950 hover:bg-amber-200"
+                    >
+                      Simpan Perubahan
+                    </button>
+                  </div>
+                </form>
+                <form action={removeGiftAccount} className="mt-2">
                   <input type="hidden" name="slug" value={activeInv.slug} />
                   <input type="hidden" name="itemId" value={gift.id} />
                   <button
                     type="submit"
-                    className="rounded-full border border-rose-400/35 px-3 py-1.5 text-[11px] font-semibold text-rose-200 hover:bg-rose-500/20"
+                    className="rounded-full border border-rose-400/35 px-3 py-1 text-[11px] font-semibold text-rose-200 hover:bg-rose-500/20"
                   >
-                    Hapus
+                    Hapus Rekening
                   </button>
                 </form>
               </li>

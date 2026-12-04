@@ -45,6 +45,10 @@ const AddGiftSchema = z.object({
   note: z.string().trim().max(160).optional(),
 });
 
+const UpdateGiftSchema = AddGiftSchema.extend({
+  itemId: z.string().min(1).max(120),
+});
+
 async function isAdminAuthorized(): Promise<boolean> {
   const expected = process.env.ADMIN_TOKEN;
   if (!expected) return false;
@@ -206,6 +210,43 @@ export async function addGiftAccount(formData: FormData): Promise<void> {
   if (!ok) redirect("/admin?status=save_failed");
   revalidateAllViews(parsed.data.slug);
   redirect("/admin?status=gift_added");
+}
+
+export async function updateGiftAccount(formData: FormData): Promise<void> {
+  if (!(await isAdminAuthorized())) redirect("/admin");
+
+  const rawNote = formData.get("note");
+  const parsed = UpdateGiftSchema.safeParse({
+    slug: formData.get("slug"),
+    itemId: formData.get("itemId"),
+    bankName: formData.get("bankName"),
+    accountNumber: formData.get("accountNumber"),
+    accountHolder: formData.get("accountHolder"),
+    note: typeof rawNote === "string" && rawNote.trim().length > 0 ? rawNote : undefined,
+  });
+  if (!parsed.success) redirect("/admin?status=invalid_input");
+
+  const ok = await updateInvitationConfig(parsed.data.slug, (current) => {
+    const existingGifts = current.gifts ?? HAFIDZ_INVITATION.gifts ?? [];
+    return {
+      ...current,
+      gifts: existingGifts.map((gift) =>
+        gift.id === parsed.data.itemId
+          ? {
+              ...gift,
+              bankName: parsed.data.bankName,
+              accountNumber: parsed.data.accountNumber,
+              accountHolder: parsed.data.accountHolder,
+              note: parsed.data.note,
+            }
+          : gift
+      ),
+    };
+  });
+
+  if (!ok) redirect("/admin?status=save_failed");
+  revalidateAllViews(parsed.data.slug);
+  redirect("/admin?status=gift_updated");
 }
 
 export async function removeGiftAccount(formData: FormData): Promise<void> {
