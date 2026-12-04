@@ -1,15 +1,63 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { isConstantTimeMatch } from "@/lib/auth";
+import { HAFIDZ_INVITATION } from "@/lib/dummy-data";
+import {
+  SafeAssetUrlSchema,
+  type GalleryMediaItem,
+  type GiftAccount,
+} from "@/lib/invitation";
+import { updateInvitationConfig } from "@/lib/invitation-repo";
 
 const ADMIN_COOKIE_NAME = "inv_admin_session";
 
 const TokenSchema = z.object({
   token: z.string().trim().min(1).max(256),
 });
+
+const ReplySchema = z.object({
+  slug: z.string().min(1).max(100),
+  wishId: z.string().min(1).max(120),
+  reply: z.string().trim().min(1).max(500),
+});
+
+const AddMediaSchema = z.object({
+  slug: z.string().min(1).max(100),
+  type: z.enum(["photo", "video"]),
+  url: SafeAssetUrlSchema,
+  caption: z.string().trim().max(120).optional(),
+});
+
+const RemoveItemSchema = z.object({
+  slug: z.string().min(1).max(100),
+  itemId: z.string().min(1).max(120),
+});
+
+const AddGiftSchema = z.object({
+  slug: z.string().min(1).max(100),
+  bankName: z.string().trim().min(1).max(40),
+  accountNumber: z.string().trim().min(4).max(40),
+  accountHolder: z.string().trim().min(2).max(80),
+  note: z.string().trim().max(160).optional(),
+});
+
+async function isAdminAuthorized(): Promise<boolean> {
+  const expected = process.env.ADMIN_TOKEN;
+  if (!expected) return false;
+  const cookieStore = await cookies();
+  const sessionCookie = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
+  return Boolean(sessionCookie) && isConstantTimeMatch(sessionCookie ?? "", expected);
+}
+
+function revalidateAllViews(slug: string): void {
+  revalidatePath("/");
+  revalidatePath(`/${slug}`);
+  revalidatePath("/admin");
+}
 
 export async function loginAdmin(formData: FormData): Promise<void> {
   const expected = process.env.ADMIN_TOKEN;
@@ -41,4 +89,142 @@ export async function logoutAdmin(): Promise<void> {
   const cookieStore = await cookies();
   cookieStore.delete(ADMIN_COOKIE_NAME);
   redirect("/admin");
+}
+
+export async function replyToWish(formData: FormData): Promise<void> {
+  if (!(await isAdminAuthorized())) redirect("/admin");
+
+  const parsed = ReplySchema.safeParse({
+    slug: formData.get("slug"),
+    wishId: formData.get("wishId"),
+    reply: formData.get("reply"),
+  });
+  if (!parsed.success) redirect("/admin?status=invalid_input");
+
+  const ok = await updateInvitationConfig(parsed.data.slug, (current) => ({
+    ...current,
+    wishReplies: {
+      ...(current.wishReplies ?? {}),
+      [parsed.data.wishId]: {
+        reply: parsed.data.reply,
+        repliedAtIso: new Date().toISOString(),
+      },
+    },
+  }));
+
+  if (!ok) redirect("/admin?status=save_failed");
+  revalidateAllViews(parsed.data.slug);
+  redirect("/admin?status=replied");
+}
+
+export async function addGalleryMedia(formData: FormData): Promise<void> {
+  if (!(await isAdminAuthorized())) redirect("/admin");
+
+  const rawCaption = formData.get("caption");
+  const parsed = AddMediaSchema.safeParse({
+    slug: formData.get("slug"),
+    type: formData.get("type"),
+    url: formData.get("url"),
+    caption: typeof rawCaption === "string" && rawCaption.trim().length > 0 ? rawCaption : undefined,
+  });
+  if (!parsed.success) redirect("/admin?status=invalid_input");
+
+  const newItem: GalleryMediaItem = {
+    id: `${parsed.data.type}-${Date.now()}`,
+    type: parsed.data.type,
+    url: parsed.data.url,
+    caption: parsed.data.caption,
+  };
+
+  const ok = await updateInvitationConfig(parsed.data.slug, (current) => {
+    const baseMedia =
+      current.galleryMedia && current.galleryMedia.length > 0
+        ? current.galleryMedia
+        : (HAFIDZ_INVITATION.galleryMedia ?? []);
+    return {
+      ...current,
+      galleryMedia: [newItem, ...baseMedia],
+    };
+  });
+
+  if (!ok) redirect("/admin?status=save_failed");
+  revalidateAllViews(parsed.data.slug);
+  redirect("/admin?status=media_added");
+}
+
+export async function removeGalleryMedia(formData: FormData): Promise<void> {
+  if (!(await isAdminAuthorized())) redirect("/admin");
+
+  const parsed = RemoveItemSchema.safeParse({
+    slug: formData.get("slug"),
+    itemId: formData.get("itemId"),
+  });
+  if (!parsed.success) redirect("/admin?status=invalid_input");
+
+  const ok = await updateInvitationConfig(parsed.data.slug, (current) => {
+    const baseMedia =
+      current.galleryMedia && current.galleryMedia.length > 0
+        ? current.galleryMedia
+        : (HAFIDZ_INVITATION.galleryMedia ?? []);
+    return {
+      ...current,
+      galleryMedia: baseMedia.filter((item) => item.id !== parsed.data.itemId),
+    };
+  });
+
+  if (!ok) redirect("/admin?status=save_failed");
+  revalidateAllViews(parsed.data.slug);
+  redirect("/admin?status=media_removed");
+}
+
+export async function addGiftAccount(formData: FormData): Promise<void> {
+  if (!(await isAdminAuthorized())) redirect("/admin");
+
+  const rawNote = formData.get("note");
+  const parsed = AddGiftSchema.safeParse({
+    slug: formData.get("slug"),
+    bankName: formData.get("bankName"),
+    accountNumber: formData.get("accountNumber"),
+    accountHolder: formData.get("accountHolder"),
+    note: typeof rawNote === "string" && rawNote.trim().length > 0 ? rawNote : undefined,
+  });
+  if (!parsed.success) redirect("/admin?status=invalid_input");
+
+  const newGift: GiftAccount = {
+    id: `gift-${Date.now()}`,
+    bankName: parsed.data.bankName,
+    accountNumber: parsed.data.accountNumber,
+    accountHolder: parsed.data.accountHolder,
+    note: parsed.data.note,
+  };
+
+  const ok = await updateInvitationConfig(parsed.data.slug, (current) => ({
+    ...current,
+    gifts: [...(current.gifts ?? HAFIDZ_INVITATION.gifts ?? []), newGift],
+  }));
+
+  if (!ok) redirect("/admin?status=save_failed");
+  revalidateAllViews(parsed.data.slug);
+  redirect("/admin?status=gift_added");
+}
+
+export async function removeGiftAccount(formData: FormData): Promise<void> {
+  if (!(await isAdminAuthorized())) redirect("/admin");
+
+  const parsed = RemoveItemSchema.safeParse({
+    slug: formData.get("slug"),
+    itemId: formData.get("itemId"),
+  });
+  if (!parsed.success) redirect("/admin?status=invalid_input");
+
+  const ok = await updateInvitationConfig(parsed.data.slug, (current) => ({
+    ...current,
+    gifts: (current.gifts ?? HAFIDZ_INVITATION.gifts ?? []).filter(
+      (gift) => gift.id !== parsed.data.itemId
+    ),
+  }));
+
+  if (!ok) redirect("/admin?status=save_failed");
+  revalidateAllViews(parsed.data.slug);
+  redirect("/admin?status=gift_removed");
 }

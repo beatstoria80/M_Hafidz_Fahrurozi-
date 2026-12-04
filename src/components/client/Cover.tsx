@@ -11,7 +11,9 @@ import {
   type WheelEvent,
 } from "react";
 import type { InvitationConfig } from "@/lib/invitation";
+import { HAFIDZ_INVITATION } from "@/lib/dummy-data";
 import { MusicPlayer } from "@/components/client/MusicPlayer";
+import { TopMenu } from "@/components/client/TopMenu";
 
 type StagePhase = "idle" | "launching" | "opened";
 
@@ -207,12 +209,13 @@ export function Cover({
           <div className="pointer-events-none absolute inset-0 bg-black/15" />
         </div>
 
-        {/* Replay intro button */}
-        <div className="pointer-events-none fixed top-0 left-1/2 z-30 flex w-full max-w-[430px] -translate-x-1/2 justify-end px-4 pt-[max(0.75rem,env(safe-area-inset-top))]">
+        {/* Top navigation bar: left burger menu (Gift & Login Admin) + right replay button */}
+        <div className="pointer-events-none fixed top-0 left-1/2 z-30 flex w-full max-w-[430px] -translate-x-1/2 items-center justify-between px-4 pt-[max(0.75rem,env(safe-area-inset-top))]">
+          <TopMenu gifts={invitation.gifts ?? HAFIDZ_INVITATION.gifts ?? []} />
           <button
             type="button"
             onClick={replayIntro}
-            className="pointer-events-auto inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-black/25 px-3.5 py-1.5 text-[11px] font-semibold text-amber-200 backdrop-blur-sm transition active:scale-95 hover:bg-black/40"
+            className="pointer-events-auto inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-white/15 bg-black/30 px-3.5 py-1.5 text-[11px] font-semibold text-amber-200 backdrop-blur-md transition active:scale-95 hover:bg-black/45"
           >
             <span aria-hidden="true">↺</span>
             <span>Ulangi</span>

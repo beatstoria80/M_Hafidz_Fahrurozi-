@@ -45,6 +45,72 @@ export const HAFIDZ_INVITATION: InvitationConfig = {
     "/Robot%20Ceria%20dan%20Anak%20Membuat%20Hati.png",
     "/Robot%20Pelindung%20dan%20Anak%20Ceria.png",
   ],
+  galleryMedia: [
+    {
+      id: "photo-1",
+      type: "photo",
+      url: "/Bocah%20dan%20Robot%20Mecha%20Raksasa.png",
+      caption: "Hafidz & Robot Mecha Raksasa",
+    },
+    {
+      id: "photo-2",
+      type: "photo",
+      url: "/Confident%20Boy%20with%20Colorful%20Robot.png",
+      caption: "Siap Bertualang Bersama Mecha",
+    },
+    {
+      id: "photo-3",
+      type: "photo",
+      url: "/Cheerful%20Young%20Astronaut%20in%20Orange%20Suit.png",
+      caption: "Astronot Kecil Penuh Ceria",
+    },
+    {
+      id: "photo-4",
+      type: "photo",
+      url: "/Playful%20Floating%20Astronaut%20Boy.png",
+      caption: "Melayang di Luar Angkasa",
+    },
+    {
+      id: "photo-5",
+      type: "photo",
+      url: "/Robot%20Ceria%20dan%20Anak%20Membuat%20Hati.png",
+      caption: "Salam Cinta Hafidz & Robot",
+    },
+    {
+      id: "photo-6",
+      type: "photo",
+      url: "/Robot%20Pelindung%20dan%20Anak%20Ceria.png",
+      caption: "Robot Pelindung & Anak Ceria",
+    },
+    {
+      id: "video-1",
+      type: "video",
+      url: "/boy_berdiri.mp4",
+      caption: "Aksi Astronot Berdiri",
+    },
+    {
+      id: "video-2",
+      type: "video",
+      url: "/Boy_jongkok.mp4",
+      caption: "Pose Siap Meluncur",
+    },
+    {
+      id: "video-3",
+      type: "video",
+      url: "/animasi_rocket.mp4",
+      caption: "Peluncuran Roket Angkasa",
+    },
+  ],
+  gifts: [
+    {
+      id: "gift-1",
+      bankName: "Bank BCA",
+      accountNumber: "0000 0000 0000",
+      accountHolder: "Papah Rizal / Mamah Dede",
+      note: "Perbarui nomor rekening asli melalui menu Login Admin.",
+    },
+  ],
+  wishReplies: {},
   musicUrl: null,
   whatsappGroupUrl: null,
   family: {

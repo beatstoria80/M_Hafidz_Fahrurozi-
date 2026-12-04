@@ -77,6 +77,7 @@ export function RsvpSection({
           prevHref={prevHref}
           nextHref={nextHref}
           whatsappGroupUrl={invitation.whatsappGroupUrl ?? null}
+          wishReplies={invitation.wishReplies ?? {}}
           closingNote={invitation.closingNote}
         />
       </div>

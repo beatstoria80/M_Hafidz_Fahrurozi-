@@ -1,13 +1,39 @@
-import type { InvitationConfig } from "@/lib/invitation";
+import type { GalleryMediaItem, InvitationConfig } from "@/lib/invitation";
+import { HAFIDZ_INVITATION } from "@/lib/dummy-data";
 import { getTheme } from "@/themes";
-import { Lightbox } from "@/components/client/Lightbox";
+import { PokerMediaDeck } from "@/components/client/PokerMediaDeck";
 
 interface GallerySectionProps {
   readonly invitation: InvitationConfig;
 }
 
+function resolveGalleryMedia(
+  invitation: InvitationConfig
+): readonly GalleryMediaItem[] {
+  if (invitation.galleryMedia && invitation.galleryMedia.length > 0) {
+    return invitation.galleryMedia;
+  }
+  const defaultMedia = HAFIDZ_INVITATION.galleryMedia ?? [];
+  if (defaultMedia.length > 0 && invitation.gallery.length === 0) {
+    return defaultMedia;
+  }
+  const photoItems: GalleryMediaItem[] = invitation.gallery.map(
+    (url, index) => ({
+      id: `legacy-photo-${index + 1}`,
+      type: "photo",
+      url,
+    })
+  );
+  const defaultVideos = defaultMedia.filter((item) => item.type === "video");
+  return [...photoItems, ...defaultVideos];
+}
+
 export function GallerySection({ invitation }: GallerySectionProps) {
-  if (invitation.gallery.length === 0) return null;
+  const media = resolveGalleryMedia(invitation);
+  const photos = media.filter((item) => item.type === "photo");
+  const videos = media.filter((item) => item.type === "video");
+  if (photos.length === 0 && videos.length === 0) return null;
+
   const theme = getTheme(invitation.themeId);
   const altPrefix = invitation.people.map((p) => p.nickname).join(" & ");
 
@@ -29,7 +55,7 @@ export function GallerySection({ invitation }: GallerySectionProps) {
         </h2>
       </div>
 
-      <Lightbox images={invitation.gallery} altPrefix={altPrefix} />
+      <PokerMediaDeck photos={photos} videos={videos} altPrefix={altPrefix} />
     </section>
   );
 }

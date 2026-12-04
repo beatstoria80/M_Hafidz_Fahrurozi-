@@ -12,7 +12,7 @@ export const PersonSchema = z.object({
 });
 export type Person = z.infer<typeof PersonSchema>;
 
-// REFACTOR: Enforce http/https protocol on external URLs to block javascript:/data: URI injection.
+// Enforce http/https protocol on external URLs to block javascript:/data: URI injection.
 const HttpUrlSchema = z
   .string()
   .url()
@@ -24,6 +24,21 @@ const HttpUrlSchema = z
       return false;
     }
   }, "URL must use http or https protocol");
+
+// Allow http(s) URLs or single-slash relative public asset paths (e.g. /photo.png).
+export const SafeAssetUrlSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .refine((value) => {
+    if (value.startsWith("/") && !value.startsWith("//")) return true;
+    try {
+      const protocol = new URL(value).protocol;
+      return protocol === "https:" || protocol === "http:";
+    } catch {
+      return false;
+    }
+  }, "Asset URL must start with /, http://, or https://");
 
 export const EventScheduleSchema = z.object({
   title: z.string().min(1),
@@ -42,12 +57,12 @@ export const FamilyMemberSchema = z.object({
   callsign: z.string().min(1),
   name: z.string().min(1),
   note: z.string().optional(),
-  photoUrl: z.string().min(1).optional(),
+  photoUrl: SafeAssetUrlSchema.optional(),
 });
 export type FamilyMember = z.infer<typeof FamilyMemberSchema>;
 
 export const FamilyPhotoSchema = z.object({
-  src: z.string().min(1),
+  src: SafeAssetUrlSchema,
   caption: z.string().min(1),
 });
 export type FamilyPhoto = z.infer<typeof FamilyPhotoSchema>;
@@ -60,6 +75,29 @@ export const FamilyBioSchema = z.object({
 });
 export type FamilyBio = z.infer<typeof FamilyBioSchema>;
 
+export const GalleryMediaItemSchema = z.object({
+  id: z.string().min(1),
+  type: z.enum(["photo", "video"]),
+  url: SafeAssetUrlSchema,
+  caption: z.string().max(120).optional(),
+});
+export type GalleryMediaItem = z.infer<typeof GalleryMediaItemSchema>;
+
+export const GiftAccountSchema = z.object({
+  id: z.string().min(1),
+  bankName: z.string().trim().min(1).max(40),
+  accountNumber: z.string().trim().min(4).max(40),
+  accountHolder: z.string().trim().min(2).max(80),
+  note: z.string().trim().max(160).optional(),
+});
+export type GiftAccount = z.infer<typeof GiftAccountSchema>;
+
+export const WishReplySchema = z.object({
+  reply: z.string().trim().min(1).max(500),
+  repliedAtIso: z.string().min(1),
+});
+export type WishReply = z.infer<typeof WishReplySchema>;
+
 export const InvitationConfigSchema = z.object({
   slug: z.string().min(1),
   eventType: EventTypeSchema,
@@ -68,6 +106,9 @@ export const InvitationConfigSchema = z.object({
   people: z.array(PersonSchema).min(1),
   schedules: z.array(EventScheduleSchema).min(1),
   gallery: z.array(z.string().min(1)),
+  galleryMedia: z.array(GalleryMediaItemSchema).optional(),
+  gifts: z.array(GiftAccountSchema).optional(),
+  wishReplies: z.record(z.string(), WishReplySchema).optional(),
   musicUrl: z.string().nullable(),
   whatsappGroupUrl: HttpUrlSchema.nullable().optional(),
   family: FamilyBioSchema.optional(),
@@ -84,6 +125,9 @@ export interface InvitationConfig {
   readonly people: readonly Person[];
   readonly schedules: readonly EventSchedule[];
   readonly gallery: readonly string[];
+  readonly galleryMedia?: readonly GalleryMediaItem[];
+  readonly gifts?: readonly GiftAccount[];
+  readonly wishReplies?: Readonly<Record<string, WishReply>>;
   readonly musicUrl: string | null;
   readonly whatsappGroupUrl?: string | null;
   readonly family?: FamilyBio;

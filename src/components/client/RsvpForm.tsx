@@ -14,6 +14,7 @@ import {
   type RsvpResult,
   type SubmittedWish,
 } from "@/actions/rsvp";
+import type { WishReply } from "@/lib/invitation";
 import { getTheme } from "@/themes";
 
 export interface WishDisplayItem {
@@ -35,6 +36,7 @@ interface RsvpFormProps {
   readonly prevHref: string | null;
   readonly nextHref: string | null;
   readonly whatsappGroupUrl: string | null;
+  readonly wishReplies?: Readonly<Record<string, WishReply>>;
   readonly closingNote: string;
 }
 
@@ -153,6 +155,7 @@ export function RsvpForm({
   prevHref,
   nextHref,
   whatsappGroupUrl,
+  wishReplies = {},
   closingNote,
 }: RsvpFormProps) {
   const theme = getTheme(themeId);
@@ -412,6 +415,7 @@ export function RsvpForm({
           ) : (
             mergedWishes.map((item) => {
               const initial = item.name.trim().charAt(0).toUpperCase() || "A";
+              const adminReply = wishReplies[item.id];
               return (
                 <article key={item.id} className="flex items-start gap-3 py-3.5">
                   <div
@@ -433,6 +437,14 @@ export function RsvpForm({
                       <p className="mt-1 text-sm leading-relaxed text-white/90 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
                         {item.message}
                       </p>
+                    )}
+                    {adminReply && (
+                      <div className="mt-2 rounded-xl border border-amber-300/30 bg-black/30 px-3 py-2 text-xs text-amber-100 backdrop-blur-sm">
+                        <span className="font-bold text-amber-300">
+                          Balasan Keluarga:{" "}
+                        </span>
+                        {adminReply.reply}
+                      </div>
                     )}
                   </div>
                 </article>

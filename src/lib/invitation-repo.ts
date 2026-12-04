@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { InvitationConfigSchema, type InvitationConfig } from "@/lib/invitation";
 import {
@@ -134,6 +135,54 @@ export async function getRsvps(
     page: Math.min(safePage, totalPages),
     totalPages,
   };
+}
+
+export async function updateInvitationConfig(
+  slug: string,
+  updater: (current: InvitationConfig) => InvitationConfig
+): Promise<boolean> {
+  if (!hasDatabaseUrl()) {
+    const idx = DUMMY_INVITATIONS.findIndex((item) => item.slug === slug);
+    if (idx === -1) return false;
+    const next = updater(DUMMY_INVITATIONS[idx]);
+    const validated = InvitationConfigSchema.safeParse(next);
+    if (!validated.success) return false;
+    (DUMMY_INVITATIONS as InvitationConfig[])[idx] = validated.data;
+    return true;
+  }
+
+  const existing = await db.invitation.findUnique({ where: { slug } });
+  const baseConfigParsed = existing
+    ? InvitationConfigSchema.safeParse(existing.config)
+    : null;
+  const baseConfig =
+    baseConfigParsed && baseConfigParsed.success
+      ? baseConfigParsed.data
+      : findDummyInvitation(slug);
+  if (!baseConfig) return false;
+
+  const next = updater(baseConfig);
+  const validated = InvitationConfigSchema.safeParse(next);
+  if (!validated.success) return false;
+
+  const jsonConfig = JSON.parse(
+    JSON.stringify(validated.data)
+  ) as Prisma.InputJsonValue;
+
+  await db.invitation.upsert({
+    where: { slug },
+    create: {
+      slug: validated.data.slug,
+      eventType: validated.data.eventType,
+      themeId: validated.data.themeId,
+      noindex: validated.data.noindex,
+      config: jsonConfig,
+    },
+    update: {
+      config: jsonConfig,
+    },
+  });
+  return true;
 }
 
 export async function listInvitations(): Promise<
