@@ -82,14 +82,14 @@ export async function FamilyView({ slug, to, basePath }: FamilyViewProps) {
               {family.headline}
             </h1>
 
-            <div className="animate-float-gentle relative mx-auto mt-3 aspect-[3/4] w-[195px] sm:w-[220px]">
+            <div className="animate-float-gentle relative mx-auto -mt-6 aspect-square w-[265px] sm:w-[295px]">
               <Image
-                src="/Robot%20Ceria%20dan%20Anak%20Membuat%20Hati.png"
+                src="/Keluarga%20Ceria%20di%20Latar%20Hijau.png"
                 alt={family.headline}
                 fill
                 priority
                 unoptimized
-                className="object-contain object-center drop-shadow-[0_12px_28px_rgba(56,189,248,0.3)]"
+                className="object-contain object-bottom drop-shadow-[0_10px_28px_rgba(56,189,248,0.28)] [mask-image:linear-gradient(to_bottom,black_84%,transparent_100%)]"
               />
             </div>
 
