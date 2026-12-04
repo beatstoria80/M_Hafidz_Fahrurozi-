@@ -118,6 +118,45 @@ export async function FamilyView({ slug, to, basePath }: FamilyViewProps) {
                   (m) => m.id === member.id
                 );
                 const photoUrl = member.photoUrl ?? fallbackMember?.photoUrl;
+                const isGroupPhoto = member.id === "kakek-nenek";
+
+                if (isGroupPhoto && photoUrl) {
+                  return (
+                    <li
+                      key={member.id}
+                      className="overflow-hidden rounded-2xl border border-amber-300/40 bg-black/25 p-3 backdrop-blur-sm shadow-[0_0_16px_rgba(251,191,36,0.12)]"
+                    >
+                      <div className="relative aspect-[3/4] w-full overflow-hidden rounded-xl border border-amber-300/50 bg-indigo-950/60 shadow-[0_0_14px_rgba(251,191,36,0.22)]">
+                        <Image
+                          src={photoUrl}
+                          alt={member.name}
+                          fill
+                          unoptimized
+                          className="object-cover object-center"
+                        />
+                      </div>
+                      <div className="mt-3 text-center">
+                        <div className="inline-flex flex-wrap items-center justify-center gap-2">
+                          <span className="text-[10px] font-bold tracking-[0.16em] uppercase text-amber-300">
+                            {member.role}
+                          </span>
+                          <span className="rounded-full border border-sky-300/35 bg-sky-400/10 px-2 py-0.5 text-[10px] font-semibold text-sky-200">
+                            {member.callsign}
+                          </span>
+                        </div>
+                        <p className="mt-1 font-serif text-base font-semibold text-white drop-shadow sm:text-lg">
+                          {member.name}
+                        </p>
+                        {member.note && (
+                          <p className="mt-0.5 text-xs leading-snug text-white/75">
+                            {member.note}
+                          </p>
+                        )}
+                      </div>
+                    </li>
+                  );
+                }
+
                 return (
                   <li
                     key={member.id}
