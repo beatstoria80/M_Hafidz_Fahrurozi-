@@ -72,7 +72,7 @@ const NAV_ITEMS: readonly NavItem[] = [
   },
   {
     id: "rsvp",
-    label: "RSVP",
+    label: "Ucapan",
     icon: (
       <svg
         aria-hidden="true"

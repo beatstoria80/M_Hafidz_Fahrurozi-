@@ -7,29 +7,40 @@ import { db } from "@/lib/db";
 import { DUMMY_RSVPS, findDummyInvitation } from "@/lib/dummy-data";
 import { rateLimit } from "@/lib/rate-limit";
 
-const RsvpSchema = z.object({
+const WishSchema = z.object({
   slug: z.string().min(1).max(100),
   name: z.string().trim().min(2).max(60),
-  status: z.enum(["HADIR", "TIDAK_HADIR", "RAGU"]),
-  message: z
+  whatsapp: z
     .string()
     .trim()
-    .max(500)
+    .max(20)
+    .refine((val) => val.length === 0 || /^[0-9+\-\s()]{8,20}$/.test(val))
     .transform((val) => (val.length === 0 ? undefined : val))
     .optional(),
+  message: z.string().trim().min(2).max(500),
 });
 
+export interface SubmittedWish {
+  readonly id: string;
+  readonly name: string;
+  readonly message: string;
+  readonly hasWhatsapp: boolean;
+  readonly createdAtIso: string;
+}
+
 export type RsvpResult =
-  | { ok: true }
+  | { ok: true; wish: SubmittedWish }
   | { ok: false; error: "VALIDATION" | "RATE_LIMITED" | "NOT_FOUND" | "SERVER" };
 
 export async function submitRsvp(formData: FormData): Promise<RsvpResult> {
+  const rawWhatsapp = formData.get("whatsapp");
   const rawMessage = formData.get("message");
-  const parsed = RsvpSchema.safeParse({
+
+  const parsed = WishSchema.safeParse({
     slug: formData.get("slug"),
     name: formData.get("name"),
-    status: formData.get("status"),
-    message: typeof rawMessage === "string" ? rawMessage : undefined,
+    whatsapp: typeof rawWhatsapp === "string" ? rawWhatsapp : undefined,
+    message: typeof rawMessage === "string" ? rawMessage : "",
   });
   if (!parsed.success) return { ok: false, error: "VALIDATION" };
 
@@ -38,21 +49,34 @@ export async function submitRsvp(formData: FormData): Promise<RsvpResult> {
     return { ok: false, error: "RATE_LIMITED" };
   }
 
+  const hasWhatsapp = Boolean(parsed.data.whatsapp);
+
   if (!process.env.DATABASE_URL) {
     if (!findDummyInvitation(parsed.data.slug)) {
       return { ok: false, error: "NOT_FOUND" };
     }
+    const id = `wish-${Date.now()}`;
+    const createdAt = new Date();
     DUMMY_RSVPS.unshift({
-      id: `dummy-rsvp-${Date.now()}`,
+      id,
       slug: parsed.data.slug,
       name: parsed.data.name,
-      status: parsed.data.status,
-      message: parsed.data.message ?? null,
-      createdAt: new Date(),
+      status: "HADIR",
+      message: parsed.data.message,
+      createdAt,
     });
     revalidatePath("/");
     revalidatePath(`/${parsed.data.slug}`);
-    return { ok: true };
+    return {
+      ok: true,
+      wish: {
+        id,
+        name: parsed.data.name,
+        message: parsed.data.message,
+        hasWhatsapp,
+        createdAtIso: createdAt.toISOString(),
+      },
+    };
   }
 
   try {
@@ -62,17 +86,26 @@ export async function submitRsvp(formData: FormData): Promise<RsvpResult> {
     });
     if (!invitation) return { ok: false, error: "NOT_FOUND" };
 
-    await db.rsvp.create({
+    const created = await db.rsvp.create({
       data: {
         slug: parsed.data.slug,
         name: parsed.data.name,
-        status: parsed.data.status,
-        message: parsed.data.message ?? null,
+        status: "HADIR",
+        message: parsed.data.message,
       },
     });
     revalidatePath("/");
     revalidatePath(`/${parsed.data.slug}`);
-    return { ok: true };
+    return {
+      ok: true,
+      wish: {
+        id: created.id,
+        name: created.name,
+        message: created.message ?? parsed.data.message,
+        hasWhatsapp,
+        createdAtIso: created.createdAt.toISOString(),
+      },
+    };
   } catch {
     return { ok: false, error: "SERVER" };
   }

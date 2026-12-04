@@ -9,7 +9,6 @@ import { ProfileSection } from "@/components/sections/ProfileSection";
 import { EventSection } from "@/components/sections/EventSection";
 import { GallerySection } from "@/components/sections/GallerySection";
 import { RsvpSection } from "@/components/sections/RsvpSection";
-import { WishesSection } from "@/components/sections/WishesSection";
 
 const WishesPageSchema = z.coerce.number().int().min(1).max(1000).catch(1);
 
@@ -42,11 +41,10 @@ export async function InvitationView({
           <ProfileSection invitation={inv} />
           <EventSection invitation={inv} />
           <GallerySection invitation={inv} />
-          <RsvpSection invitation={inv} guestName={guestName} summary={summary} />
-          <WishesSection
+          <RsvpSection
             invitation={inv}
-            summary={summary}
             guestName={guestName}
+            summary={summary}
             basePath={basePath}
           />
         </main>
