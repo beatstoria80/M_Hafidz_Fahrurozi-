@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import type { GalleryMediaItem } from "@/lib/invitation";
 
 interface PokerMediaDeckProps {
@@ -20,6 +21,42 @@ const FAN_TRANSFORMS = [
   "rotate-0 -translate-y-0.5 z-20",
   "rotate-10 translate-x-4 translate-y-2 z-30",
 ] as const;
+
+function SpaceDeckIcon({ kind }: { readonly kind: "photo" | "video" }) {
+  if (kind === "photo") {
+    return (
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="h-3.5 w-3.5"
+      >
+        <circle cx="12" cy="12" r="9" />
+        <circle cx="12" cy="12" r="3" />
+        <path d="M12 3v2M12 19v2M3 12h2M19 12h2" />
+      </svg>
+    );
+  }
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-3.5 w-3.5"
+    >
+      <circle cx="12" cy="12" r="9" />
+      <polygon points="10 8.5 16 12 10 15.5 10 8.5" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
 
 export function PokerMediaDeck({
   photos,
@@ -71,8 +108,7 @@ export function PokerMediaDeck({
   const renderFanDeck = (
     kind: "photo" | "video",
     items: readonly GalleryMediaItem[],
-    title: string,
-    suitSymbol: string
+    title: string
   ) => {
     const preview = items.slice(0, 3);
     const hasItems = items.length > 0;
@@ -82,7 +118,7 @@ export function PokerMediaDeck({
         type="button"
         onClick={() => openDeck(kind, 0)}
         disabled={!hasItems}
-        className="group flex flex-col items-center rounded-3xl border border-amber-300/25 bg-black/20 px-2.5 pt-4 pb-3 text-center backdrop-blur-sm transition hover:border-amber-300/55 active:scale-[0.98] disabled:opacity-50"
+        className="group flex flex-col items-center rounded-3xl border border-white/15 bg-black/25 px-2.5 pt-4 pb-3 text-center backdrop-blur-sm transition hover:border-amber-300/50 active:scale-[0.98] disabled:opacity-50"
       >
         <div className="relative flex h-[155px] w-full items-center justify-center sm:h-[175px]">
           {hasItems ? (
@@ -99,7 +135,7 @@ export function PokerMediaDeck({
               return (
                 <div
                   key={item.id}
-                  className={`absolute aspect-[3/4] w-[92px] overflow-hidden rounded-2xl border-2 border-amber-300/80 bg-[#120d36] shadow-[0_10px_22px_rgba(0,0,0,0.7)] transition duration-300 group-hover:scale-105 sm:w-[104px] ${fanClass}`}
+                  className={`absolute aspect-[3/4] w-[92px] overflow-hidden rounded-2xl border-2 border-amber-300/75 bg-[#120d36] shadow-[0_10px_22px_rgba(0,0,0,0.7)] transition duration-300 group-hover:scale-105 sm:w-[104px] ${fanClass}`}
                 >
                   {kind === "photo" ? (
                     <Image
@@ -133,12 +169,11 @@ export function PokerMediaDeck({
                     </div>
                   )}
 
-                  {/* Poker corner suit pip */}
                   <span
                     aria-hidden="true"
-                    className="absolute top-1 left-1.5 rounded bg-black/60 px-1 text-[10px] font-bold text-amber-300"
+                    className="absolute top-1.5 left-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-black/65 text-amber-300"
                   >
-                    {suitSymbol}
+                    <SpaceDeckIcon kind={kind} />
                   </span>
                 </div>
               );
@@ -151,182 +186,223 @@ export function PokerMediaDeck({
         </div>
 
         <div className="mt-2.5 flex items-center gap-1.5">
+          <span className="text-amber-300">
+            <SpaceDeckIcon kind={kind} />
+          </span>
           <span className="font-serif text-sm font-semibold text-white drop-shadow">
             {title}
           </span>
-          <span className="rounded-full border border-amber-300/40 bg-amber-300/15 px-2 py-0.5 text-[10px] font-bold text-amber-200 tabular-nums">
+          <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold text-amber-200 tabular-nums">
             {items.length}
           </span>
         </div>
         <span className="mt-0.5 text-[10px] font-medium text-white/70">
-          {hasItems ? "Ketuk buka kartu" : "Belum ada aset"}
+          {hasItems ? "Ketuk untuk buka" : "Belum ada aset"}
         </span>
       </button>
     );
   };
 
+  const modalNode =
+    activeDeck && activeItem ? (
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={
+          activeDeck.kind === "photo" ? "Galeri Foto" : "Galeri Video"
+        }
+        onClick={() => setActiveDeck(null)}
+        className="fixed inset-0 z-50 flex justify-center bg-[#060417]/95 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md"
+      >
+        <div
+          onClick={(event) => event.stopPropagation()}
+          className="animate-deck-open flex h-full w-full max-w-[430px] flex-col justify-between px-3.5"
+        >
+          {/* Minimalist Space Header */}
+          <header className="flex items-center justify-between gap-2 py-1">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/35 bg-white/5 px-3 py-1 text-xs font-semibold text-amber-200">
+                <SpaceDeckIcon kind={activeDeck.kind} />
+                <span>{activeDeck.kind === "photo" ? "Foto" : "Video"}</span>
+              </span>
+              <span className="text-xs font-semibold tabular-nums text-white/75">
+                {activeDeck.index + 1} / {activeItems.length}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setActiveDeck(null)}
+              aria-label="Tutup galeri"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition active:scale-95 hover:bg-white/20"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                className="h-4 w-4"
+              >
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </button>
+          </header>
+
+          {/* Adaptive Center Stage (fits iOS & Android viewports cleanly) */}
+          <div className="relative my-2 flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-3xl border border-white/15 bg-black/45 p-2 shadow-2xl">
+            {activeDeck.kind === "photo" ? (
+              <div className="relative h-full w-full">
+                <Image
+                  src={activeItem.url}
+                  alt={
+                    activeItem.caption ??
+                    `${altPrefix} ${activeDeck.index + 1}`
+                  }
+                  fill
+                  unoptimized
+                  className="object-contain"
+                />
+              </div>
+            ) : (
+              <video
+                key={activeItem.url}
+                src={activeItem.url}
+                controls
+                autoPlay
+                playsInline
+                preload="metadata"
+                className="max-h-full max-w-full rounded-2xl bg-black object-contain"
+              />
+            )}
+          </div>
+
+          {/* Minimalist Controls + Horizontal Strip */}
+          <footer className="space-y-2 pb-1">
+            {activeItem.caption && (
+              <p className="text-center font-serif text-sm font-medium text-amber-200">
+                {activeItem.caption}
+              </p>
+            )}
+
+            {activeItems.length > 1 && (
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveDeck((prev) =>
+                      prev
+                        ? {
+                            ...prev,
+                            index:
+                              (prev.index - 1 + activeItems.length) %
+                              activeItems.length,
+                          }
+                        : null
+                    )
+                  }
+                  className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-4 py-1.5 text-xs font-semibold text-white transition active:scale-95 hover:bg-white/15"
+                >
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-3.5 w-3.5"
+                  >
+                    <path d="M15 18l-6-6 6-6" />
+                  </svg>
+                  <span>Prev</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveDeck((prev) =>
+                      prev
+                        ? {
+                            ...prev,
+                            index: (prev.index + 1) % activeItems.length,
+                          }
+                        : null
+                    )
+                  }
+                  className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-4 py-1.5 text-xs font-semibold text-white transition active:scale-95 hover:bg-white/15"
+                >
+                  <span>Next</span>
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-3.5 w-3.5"
+                  >
+                    <path d="M9 18l6-6-6-6" />
+                  </svg>
+                </button>
+              </div>
+            )}
+
+            {activeItems.length > 1 && (
+              <div className="flex gap-2 overflow-x-auto pb-1">
+                {activeItems.map((item, idx) => {
+                  const isSelected = idx === activeDeck.index;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() =>
+                        setActiveDeck((prev) =>
+                          prev ? { ...prev, index: idx } : null
+                        )
+                      }
+                      aria-label={`Pilih item ${idx + 1}`}
+                      className={`relative aspect-[3/4] w-11 shrink-0 overflow-hidden rounded-xl border-2 transition ${
+                        isSelected
+                          ? "border-amber-300 scale-105"
+                          : "border-white/20 opacity-60 hover:opacity-100"
+                      }`}
+                    >
+                      {activeDeck.kind === "photo" ? (
+                        <Image
+                          src={item.url}
+                          alt={item.caption ?? `${idx + 1}`}
+                          fill
+                          unoptimized
+                          loading="lazy"
+                          className="bg-white object-contain"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full flex-col items-center justify-center gap-0.5 bg-[#161042] text-[10px] font-bold text-amber-200">
+                          <SpaceDeckIcon kind="video" />
+                          <span className="tabular-nums">{idx + 1}</span>
+                        </div>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </footer>
+        </div>
+      </div>
+    ) : null;
+
   return (
     <>
       <div className="grid grid-cols-2 gap-3">
-        {renderFanDeck("photo", photos, "Foto", "♠")}
-        {renderFanDeck("video", videos, "Video", "★")}
+        {renderFanDeck("photo", photos, "Foto")}
+        {renderFanDeck("video", videos, "Video")}
       </div>
 
-      {activeDeck && activeItem && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={
-            activeDeck.kind === "photo"
-              ? "Galeri Kartu Foto"
-              : "Galeri Kartu Video"
-          }
-          onClick={() => setActiveDeck(null)}
-          className="fixed inset-0 z-50 flex justify-center bg-black/92 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md"
-        >
-          <div
-            onClick={(event) => event.stopPropagation()}
-            className="animate-deck-open flex h-full w-full max-w-[430px] flex-col justify-between px-3"
-          >
-            {/* Top Bar */}
-            <header className="flex items-center justify-between gap-2 py-1">
-              <div className="flex items-center gap-2">
-                <span className="rounded-full border border-amber-300/45 bg-amber-400/15 px-3 py-1 text-[11px] font-bold tracking-wider uppercase text-amber-200">
-                  {activeDeck.kind === "photo" ? "♠ Album Foto" : "★ Koleksi Video"}
-                </span>
-                <span className="text-xs font-semibold tabular-nums text-white/75">
-                  {activeDeck.index + 1} / {activeItems.length}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActiveDeck(null)}
-                aria-label="Tutup galeri"
-                className="inline-flex min-h-[38px] items-center gap-1 rounded-full bg-amber-300 px-3.5 py-1.5 text-xs font-bold text-slate-950 transition active:scale-95 hover:bg-amber-200"
-              >
-                <span>Tutup</span>
-              </button>
-            </header>
-
-            {/* Adaptive Center Media Stage (fits iOS & Android viewports cleanly) */}
-            <div className="relative my-2 flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-3xl border border-amber-300/30 bg-[#0c0926]/85 p-2 shadow-2xl">
-              {activeDeck.kind === "photo" ? (
-                <div className="relative h-full w-full">
-                  <Image
-                    src={activeItem.url}
-                    alt={
-                      activeItem.caption ??
-                      `${altPrefix} ${activeDeck.index + 1}`
-                    }
-                    fill
-                    unoptimized
-                    className="object-contain"
-                  />
-                </div>
-              ) : (
-                <video
-                  key={activeItem.url}
-                  src={activeItem.url}
-                  controls
-                  autoPlay
-                  playsInline
-                  preload="metadata"
-                  className="max-h-full max-w-full rounded-2xl bg-black object-contain"
-                />
-              )}
-            </div>
-
-            {/* Caption + Controls + Mini Poker Strip */}
-            <footer className="space-y-2.5 pb-1">
-              {activeItem.caption && (
-                <p className="text-center font-serif text-sm font-medium text-amber-200">
-                  {activeItem.caption}
-                </p>
-              )}
-
-              {activeItems.length > 1 && (
-                <div className="flex items-center justify-between gap-2">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setActiveDeck((prev) =>
-                        prev
-                          ? {
-                              ...prev,
-                              index:
-                                (prev.index - 1 + activeItems.length) %
-                                activeItems.length,
-                            }
-                          : null
-                      )
-                    }
-                    className="min-h-[40px] flex-1 rounded-full border border-white/25 bg-white/5 px-4 py-1.5 text-xs font-semibold text-white transition active:scale-95 hover:bg-white/15"
-                  >
-                    ← Sebelumnya
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setActiveDeck((prev) =>
-                        prev
-                          ? {
-                              ...prev,
-                              index: (prev.index + 1) % activeItems.length,
-                            }
-                          : null
-                      )
-                    }
-                    className="min-h-[40px] flex-1 rounded-full border border-white/25 bg-white/5 px-4 py-1.5 text-xs font-semibold text-white transition active:scale-95 hover:bg-white/15"
-                  >
-                    Berikutnya →
-                  </button>
-                </div>
-              )}
-
-              {activeItems.length > 1 && (
-                <div className="flex gap-2 overflow-x-auto pb-1">
-                  {activeItems.map((item, idx) => {
-                    const isSelected = idx === activeDeck.index;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() =>
-                          setActiveDeck((prev) =>
-                            prev ? { ...prev, index: idx } : null
-                          )
-                        }
-                        aria-label={`Pilih item ${idx + 1}`}
-                        className={`relative aspect-[3/4] w-12 shrink-0 overflow-hidden rounded-xl border-2 transition ${
-                          isSelected
-                            ? "border-amber-300 scale-105"
-                            : "border-white/20 opacity-65 hover:opacity-100"
-                        }`}
-                      >
-                        {activeDeck.kind === "photo" ? (
-                          <Image
-                            src={item.url}
-                            alt={item.caption ?? `${idx + 1}`}
-                            fill
-                            unoptimized
-                            loading="lazy"
-                            className="bg-white object-contain"
-                          />
-                        ) : (
-                          <div className="flex h-full w-full flex-col items-center justify-center bg-[#181048] text-[10px] font-bold text-amber-200">
-                            <span>▶</span>
-                            <span className="tabular-nums">{idx + 1}</span>
-                          </div>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </footer>
-          </div>
-        </div>
-      )}
+      {modalNode && typeof document !== "undefined"
+        ? createPortal(modalNode, document.body)
+        : null}
     </>
   );
 }

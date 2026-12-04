@@ -217,12 +217,24 @@ export function Cover({
             onClick={replayIntro}
             className="pointer-events-auto inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-white/15 bg-black/30 px-3.5 py-1.5 text-[11px] font-semibold text-amber-200 backdrop-blur-md transition active:scale-95 hover:bg-black/45"
           >
-            <span aria-hidden="true">↺</span>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-3.5 w-3.5"
+            >
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
             <span>Ulangi</span>
           </button>
         </div>
 
-        <div className="relative z-10">{children}</div>
+        <div className="relative">{children}</div>
         <MusicPlayer musicUrl={invitation.musicUrl} autoStart />
       </>
     );

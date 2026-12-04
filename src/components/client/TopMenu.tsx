@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import type { GiftAccount } from "@/lib/invitation";
 
 interface TopMenuProps {
@@ -148,18 +149,19 @@ export function TopMenu({ gifts }: TopMenuProps) {
         )}
       </div>
 
-      {giftOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="gift-modal-title"
-          onClick={() => setGiftOpen(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-sm"
-        >
-          <div
-            onClick={(event) => event.stopPropagation()}
-            className="animate-deck-open relative w-full max-w-[380px] rounded-3xl border border-amber-300/40 bg-[#0c0929]/95 p-5 text-white shadow-[0_24px_60px_rgba(0,0,0,0.85)]"
-          >
+      {giftOpen && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="gift-modal-title"
+              onClick={() => setGiftOpen(false)}
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-sm"
+            >
+              <div
+                onClick={(event) => event.stopPropagation()}
+                className="animate-deck-open relative w-full max-w-[380px] rounded-3xl border border-amber-300/40 bg-[#0c0929]/95 p-5 text-white shadow-[0_24px_60px_rgba(0,0,0,0.85)]"
+              >
             <button
               type="button"
               onClick={() => setGiftOpen(false)}
@@ -239,7 +241,7 @@ export function TopMenu({ gifts }: TopMenuProps) {
                       className="mt-2.5 inline-flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-full border border-amber-300/45 bg-amber-400/15 px-4 py-1.5 text-xs font-bold text-amber-200 transition hover:bg-amber-400/25 active:scale-[0.98]"
                     >
                       <span>
-                        {copiedId === gift.id ? "Nomor Rekening Tersalin ✓" : "Salin Nomor Rekening"}
+                        {copiedId === gift.id ? "Nomor Rekening Tersalin" : "Salin Nomor Rekening"}
                       </span>
                     </button>
                   </div>
@@ -255,8 +257,10 @@ export function TopMenu({ gifts }: TopMenuProps) {
               Tutup
             </button>
           </div>
-        </div>
-      )}
+        </div>,
+            document.body
+          )
+        : null}
     </>
   );
 }
