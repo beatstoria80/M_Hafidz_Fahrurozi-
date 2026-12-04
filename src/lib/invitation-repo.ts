@@ -47,11 +47,14 @@ const DB_COOLDOWN_MS = 30_000;
 let dbCooldownUntil = 0;
 
 function shouldSkipDbTemporarily(): boolean {
-  return Date.now() < dbCooldownUntil;
+  if (dbCooldownUntil === 0) return false;
+  if (performance.now() < dbCooldownUntil) return true;
+  dbCooldownUntil = 0;
+  return false;
 }
 
 function markDbCooldown(): void {
-  dbCooldownUntil = Date.now() + DB_COOLDOWN_MS;
+  dbCooldownUntil = performance.now() + DB_COOLDOWN_MS;
 }
 
 async function withDbTimeout<T>(promise: Promise<T>): Promise<T> {
