@@ -27,7 +27,7 @@ export function EventSection({ invitation }: EventSectionProps) {
       id="acara"
       className="relative flex min-h-[360px] scroll-mt-12 items-center overflow-visible px-1 py-6 sm:min-h-[400px]"
     >
-      <AstronautVideo className="pointer-events-none absolute -top-6 -bottom-6 -left-6 w-[76%] scale-[1.08] sm:-left-4 sm:w-[74%]" />
+      <AstronautVideo className="pointer-events-none absolute -top-6 -bottom-6 left-1 w-[74%] scale-[1.08] sm:left-3 sm:w-[72%]" />
 
       <div className="relative z-10 ml-auto flex w-[56%] flex-col items-end text-right sm:w-[55%]">
         <p

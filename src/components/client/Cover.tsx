@@ -18,6 +18,7 @@ type StagePhase = "idle" | "launching" | "opened";
 const LOOP_START_SEC = 1.0;
 const LOOP_END_SEC = 5.0;
 const LAUNCH_START_SEC = 5.0;
+const LAUNCH_END_SEC = 15.5;
 const OPENING_FALLBACK_IMAGE = "/Bocah%20dan%20Robot%20Mecha%20Raksasa.png";
 
 interface CoverProps {
@@ -100,7 +101,11 @@ export function Cover({ invitation, children }: CoverProps) {
         }
       } else if (phase === "launching") {
         const hasDuration = Number.isFinite(video.duration) && video.duration > 0;
-        if (video.ended || (hasDuration && current >= video.duration - 0.12)) {
+        if (
+          video.ended ||
+          current >= LAUNCH_END_SEC ||
+          (hasDuration && current >= video.duration - 0.12)
+        ) {
           setPhase("opened");
           return;
         }
@@ -119,12 +124,12 @@ export function Cover({ invitation, children }: CoverProps) {
     };
   }, [phase]);
 
-  // Safety fallback if slow network buffers during 5s -> 20s playback
+  // Safety fallback if slow network buffers during 5s -> 15.5s playback
   useEffect(() => {
     if (phase !== "launching") return;
     const timer = window.setTimeout(() => {
       setPhase("opened");
-    }, 18000);
+    }, 13000);
     return () => window.clearTimeout(timer);
   }, [phase]);
 
@@ -206,12 +211,33 @@ export function Cover({ invitation, children }: CoverProps) {
   }
 
   return (
-    <main
-      onWheel={handleWheel}
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-      className="relative mx-auto flex min-h-dvh w-full max-w-[430px] touch-none select-none flex-col justify-between overflow-hidden bg-white text-[#191347] shadow-2xl"
-    >
+    <>
+      {/* Pre-buffer rocket space loop as soon as launch begins so transition to dashboard has zero gap */}
+      {phase === "launching" && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-y-0 left-1/2 z-0 w-full max-w-[430px] -translate-x-1/2 overflow-hidden opacity-0"
+        >
+          <video
+            src="/animasi_rocket.mp4"
+            poster="/images/space-bg.png"
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="auto"
+            disablePictureInPicture
+            className="h-full w-full object-cover"
+          />
+        </div>
+      )}
+
+      <main
+        onWheel={handleWheel}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        className="relative z-10 mx-auto flex min-h-dvh w-full max-w-[430px] touch-none select-none flex-col justify-between overflow-hidden bg-white text-[#191347] shadow-2xl"
+      >
       {/* Instant mecha + Hafidz visual while opening video buffers */}
       <Image
         src={OPENING_FALLBACK_IMAGE}
@@ -286,5 +312,6 @@ export function Cover({ invitation, children }: CoverProps) {
         </button>
       </div>
     </main>
+    </>
   );
 }
