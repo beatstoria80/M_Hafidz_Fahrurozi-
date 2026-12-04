@@ -113,49 +113,67 @@ export async function FamilyView({ slug, to, basePath }: FamilyViewProps) {
             </div>
 
             <ul className="space-y-3">
-              {family.members.map((member) => (
-                <li
-                  key={member.id}
-                  className="flex items-center gap-3.5 rounded-2xl border border-amber-300/40 bg-black/25 px-4 py-3 backdrop-blur-sm shadow-[0_0_16px_rgba(251,191,36,0.12)]"
-                >
-                  <div
-                    aria-hidden="true"
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-sky-300/50 bg-indigo-950/75 text-amber-300 shadow-[0_0_12px_rgba(56,189,248,0.25)]"
+              {family.members.map((member) => {
+                const fallbackMember = HAFIDZ_INVITATION.family?.members.find(
+                  (m) => m.id === member.id
+                );
+                const photoUrl = member.photoUrl ?? fallbackMember?.photoUrl;
+                return (
+                  <li
+                    key={member.id}
+                    className="flex items-center gap-3.5 rounded-2xl border border-amber-300/40 bg-black/25 p-3 backdrop-blur-sm shadow-[0_0_16px_rgba(251,191,36,0.12)]"
                   >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="h-5 w-5"
-                    >
-                      <circle cx="12" cy="10.5" r="6" />
-                      <rect x="8" y="8" width="8" height="4.5" rx="2.2" />
-                      <path d="M6.5 20c1.4-2 3.3-3 5.5-3s4.1 1 5.5 3" />
-                    </svg>
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[10px] font-bold tracking-[0.16em] uppercase text-amber-300">
-                        {member.role}
-                      </span>
-                      <span className="rounded-full border border-sky-300/35 bg-sky-400/10 px-2 py-0.5 text-[10px] font-semibold text-sky-200">
-                        {member.callsign}
-                      </span>
-                    </div>
-                    <p className="mt-0.5 font-serif text-base font-semibold text-white drop-shadow">
-                      {member.name}
-                    </p>
-                    {member.note && (
-                      <p className="mt-0.5 text-xs text-white/75">
-                        {member.note}
-                      </p>
+                    {photoUrl ? (
+                      <div className="relative aspect-[4/5] w-20 shrink-0 overflow-hidden rounded-xl border border-amber-300/50 bg-indigo-950/60 shadow-[0_0_14px_rgba(251,191,36,0.22)] sm:w-24">
+                        <Image
+                          src={photoUrl}
+                          alt={member.name}
+                          fill
+                          unoptimized
+                          className="object-cover object-top"
+                        />
+                      </div>
+                    ) : (
+                      <div
+                        aria-hidden="true"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-sky-300/50 bg-indigo-950/75 text-amber-300 shadow-[0_0_12px_rgba(56,189,248,0.25)]"
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className="h-5 w-5"
+                        >
+                          <circle cx="12" cy="10.5" r="6" />
+                          <rect x="8" y="8" width="8" height="4.5" rx="2.2" />
+                          <path d="M6.5 20c1.4-2 3.3-3 5.5-3s4.1 1 5.5 3" />
+                        </svg>
+                      </div>
                     )}
-                  </div>
-                </li>
-              ))}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-[10px] font-bold tracking-[0.16em] uppercase text-amber-300">
+                          {member.role}
+                        </span>
+                        <span className="rounded-full border border-sky-300/35 bg-sky-400/10 px-2 py-0.5 text-[10px] font-semibold text-sky-200">
+                          {member.callsign}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 font-serif text-base font-semibold text-white drop-shadow sm:text-lg">
+                        {member.name}
+                      </p>
+                      {member.note && (
+                        <p className="mt-0.5 text-xs leading-snug text-white/75">
+                          {member.note}
+                        </p>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           </section>
 

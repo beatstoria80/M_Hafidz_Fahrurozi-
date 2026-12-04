@@ -42,6 +42,7 @@ export const FamilyMemberSchema = z.object({
   callsign: z.string().min(1),
   name: z.string().min(1),
   note: z.string().optional(),
+  photoUrl: z.string().min(1).optional(),
 });
 export type FamilyMember = z.infer<typeof FamilyMemberSchema>;
 
