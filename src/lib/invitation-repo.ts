@@ -42,6 +42,32 @@ function hasDatabaseUrl(): boolean {
   return Boolean(process.env.DATABASE_URL && process.env.DATABASE_URL.trim().length > 0);
 }
 
+function buildDummyRsvpSummary(
+  slug: string,
+  safePage: number,
+  pageSize: number
+): RsvpSummary {
+  const allForSlug = DUMMY_RSVPS.filter((item) => item.slug === slug).sort(
+    (a, b) => b.createdAt.getTime() - a.createdAt.getTime()
+  );
+  const total = allForSlug.length;
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const currentPage = Math.min(safePage, totalPages);
+  const start = (currentPage - 1) * pageSize;
+
+  return {
+    items: allForSlug.slice(start, start + pageSize),
+    counts: {
+      hadir: allForSlug.filter((r) => r.status === "HADIR").length,
+      tidakHadir: allForSlug.filter((r) => r.status === "TIDAK_HADIR").length,
+      ragu: allForSlug.filter((r) => r.status === "RAGU").length,
+      total,
+    },
+    page: currentPage,
+    totalPages,
+  };
+}
+
 // Dedupe fetch dalam satu request render (generateMetadata + page).
 export const getInvitation = cache(
   async (slug: string): Promise<InvitationConfig | null> => {
@@ -49,16 +75,21 @@ export const getInvitation = cache(
       return findDummyInvitation(slug);
     }
 
-    const row = await db.invitation.findUnique({ where: { slug } });
-    if (!row) return findDummyInvitation(slug);
+    try {
+      const row = await db.invitation.findUnique({ where: { slug } });
+      if (!row) return findDummyInvitation(slug);
 
-    const parsed = InvitationConfigSchema.safeParse(row.config);
-    if (!parsed.success) {
-      console.error("Invalid InvitationConfig in DB for slug:", slug, parsed.error.flatten());
+      const parsed = InvitationConfigSchema.safeParse(row.config);
+      if (!parsed.success) {
+        console.error("Invalid InvitationConfig in DB for slug:", slug, parsed.error.flatten());
+        return findDummyInvitation(slug);
+      }
+
+      return parsed.data;
+    } catch (error) {
+      console.error("Database read failed in getInvitation, falling back to config:", error);
       return findDummyInvitation(slug);
     }
-
-    return parsed.data;
   }
 );
 
@@ -70,71 +101,58 @@ export async function getRsvps(
   const safePage = Math.max(1, page);
 
   if (!hasDatabaseUrl()) {
-    const allForSlug = DUMMY_RSVPS.filter((item) => item.slug === slug).sort(
-      (a, b) => b.createdAt.getTime() - a.createdAt.getTime()
-    );
-    const total = allForSlug.length;
+    return buildDummyRsvpSummary(slug, safePage, pageSize);
+  }
+
+  try {
+    const [total, grouped, rows] = await Promise.all([
+      db.rsvp.count({ where: { slug } }),
+      db.rsvp.groupBy({
+        by: ["status"],
+        where: { slug },
+        _count: { _all: true },
+      }),
+      db.rsvp.findMany({
+        where: { slug },
+        orderBy: { createdAt: "desc" },
+        skip: (safePage - 1) * pageSize,
+        take: pageSize,
+      }),
+    ]);
+
+    let hadir = 0;
+    let tidakHadir = 0;
+    let ragu = 0;
+    for (const g of grouped) {
+      if (g.status === "HADIR") hadir = g._count._all;
+      else if (g.status === "TIDAK_HADIR") tidakHadir = g._count._all;
+      else if (g.status === "RAGU") ragu = g._count._all;
+    }
+
     const totalPages = Math.max(1, Math.ceil(total / pageSize));
-    const currentPage = Math.min(safePage, totalPages);
-    const start = (currentPage - 1) * pageSize;
 
     return {
-      items: allForSlug.slice(start, start + pageSize),
+      items: rows.map((row) => ({
+        id: row.id,
+        slug: row.slug,
+        name: row.name,
+        status: normalizeStatus(row.status),
+        message: row.message,
+        createdAt: row.createdAt,
+      })),
       counts: {
-        hadir: allForSlug.filter((r) => r.status === "HADIR").length,
-        tidakHadir: allForSlug.filter((r) => r.status === "TIDAK_HADIR").length,
-        ragu: allForSlug.filter((r) => r.status === "RAGU").length,
+        hadir,
+        tidakHadir,
+        ragu,
         total,
       },
-      page: currentPage,
+      page: Math.min(safePage, totalPages),
       totalPages,
     };
+  } catch (error) {
+    console.error("Database read failed in getRsvps, falling back to local data:", error);
+    return buildDummyRsvpSummary(slug, safePage, pageSize);
   }
-
-  const [total, grouped, rows] = await Promise.all([
-    db.rsvp.count({ where: { slug } }),
-    db.rsvp.groupBy({
-      by: ["status"],
-      where: { slug },
-      _count: { _all: true },
-    }),
-    db.rsvp.findMany({
-      where: { slug },
-      orderBy: { createdAt: "desc" },
-      skip: (safePage - 1) * pageSize,
-      take: pageSize,
-    }),
-  ]);
-
-  let hadir = 0;
-  let tidakHadir = 0;
-  let ragu = 0;
-  for (const g of grouped) {
-    if (g.status === "HADIR") hadir = g._count._all;
-    else if (g.status === "TIDAK_HADIR") tidakHadir = g._count._all;
-    else if (g.status === "RAGU") ragu = g._count._all;
-  }
-
-  const totalPages = Math.max(1, Math.ceil(total / pageSize));
-
-  return {
-    items: rows.map((row) => ({
-      id: row.id,
-      slug: row.slug,
-      name: row.name,
-      status: normalizeStatus(row.status),
-      message: row.message,
-      createdAt: row.createdAt,
-    })),
-    counts: {
-      hadir,
-      tidakHadir,
-      ragu,
-      total,
-    },
-    page: Math.min(safePage, totalPages),
-    totalPages,
-  };
 }
 
 export async function updateInvitationConfig(
@@ -151,38 +169,43 @@ export async function updateInvitationConfig(
     return true;
   }
 
-  const existing = await db.invitation.findUnique({ where: { slug } });
-  const baseConfigParsed = existing
-    ? InvitationConfigSchema.safeParse(existing.config)
-    : null;
-  const baseConfig =
-    baseConfigParsed && baseConfigParsed.success
-      ? baseConfigParsed.data
-      : findDummyInvitation(slug);
-  if (!baseConfig) return false;
+  try {
+    const existing = await db.invitation.findUnique({ where: { slug } });
+    const baseConfigParsed = existing
+      ? InvitationConfigSchema.safeParse(existing.config)
+      : null;
+    const baseConfig =
+      baseConfigParsed && baseConfigParsed.success
+        ? baseConfigParsed.data
+        : findDummyInvitation(slug);
+    if (!baseConfig) return false;
 
-  const next = updater(baseConfig);
-  const validated = InvitationConfigSchema.safeParse(next);
-  if (!validated.success) return false;
+    const next = updater(baseConfig);
+    const validated = InvitationConfigSchema.safeParse(next);
+    if (!validated.success) return false;
 
-  const jsonConfig = JSON.parse(
-    JSON.stringify(validated.data)
-  ) as Prisma.InputJsonValue;
+    const jsonConfig = JSON.parse(
+      JSON.stringify(validated.data)
+    ) as Prisma.InputJsonValue;
 
-  await db.invitation.upsert({
-    where: { slug },
-    create: {
-      slug: validated.data.slug,
-      eventType: validated.data.eventType,
-      themeId: validated.data.themeId,
-      noindex: validated.data.noindex,
-      config: jsonConfig,
-    },
-    update: {
-      config: jsonConfig,
-    },
-  });
-  return true;
+    await db.invitation.upsert({
+      where: { slug },
+      create: {
+        slug: validated.data.slug,
+        eventType: validated.data.eventType,
+        themeId: validated.data.themeId,
+        noindex: validated.data.noindex,
+        config: jsonConfig,
+      },
+      update: {
+        config: jsonConfig,
+      },
+    });
+    return true;
+  } catch (error) {
+    console.error("Database write failed in updateInvitationConfig:", error);
+    return false;
+  }
 }
 
 export async function listInvitations(): Promise<
@@ -204,12 +227,37 @@ export async function listInvitations(): Promise<
     }));
   }
 
-  const rows = await db.invitation.findMany({
-    orderBy: { createdAt: "desc" },
-    include: { _count: { select: { rsvps: true } } },
-  });
+  try {
+    const rows = await db.invitation.findMany({
+      orderBy: { createdAt: "desc" },
+      include: { _count: { select: { rsvps: true } } },
+    });
 
-  if (rows.length === 0) {
+    if (rows.length === 0) {
+      return DUMMY_INVITATIONS.map((inv) => ({
+        slug: inv.slug,
+        eventType: inv.eventType,
+        themeId: inv.themeId,
+        title: inv.people.map((p) => p.nickname).join(" & "),
+        rsvpCount: 0,
+      }));
+    }
+
+    return rows.map((row) => {
+      const parsed = InvitationConfigSchema.safeParse(row.config);
+      const title = parsed.success
+        ? parsed.data.people.map((p) => p.nickname).join(" & ")
+        : row.slug;
+      return {
+        slug: row.slug,
+        eventType: row.eventType,
+        themeId: row.themeId,
+        title,
+        rsvpCount: row._count.rsvps,
+      };
+    });
+  } catch (error) {
+    console.error("Database read failed in listInvitations, falling back to config:", error);
     return DUMMY_INVITATIONS.map((inv) => ({
       slug: inv.slug,
       eventType: inv.eventType,
@@ -218,18 +266,4 @@ export async function listInvitations(): Promise<
       rsvpCount: 0,
     }));
   }
-
-  return rows.map((row) => {
-    const parsed = InvitationConfigSchema.safeParse(row.config);
-    const title = parsed.success
-      ? parsed.data.people.map((p) => p.nickname).join(" & ")
-      : row.slug;
-    return {
-      slug: row.slug,
-      eventType: row.eventType,
-      themeId: row.themeId,
-      title,
-      rsvpCount: row._count.rsvps,
-    };
-  });
 }

@@ -1,6 +1,21 @@
 import { connection, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 
+function extractSafeErrorCode(error: unknown): string {
+  if (
+    error !== null &&
+    typeof error === "object" &&
+    "code" in error &&
+    typeof error.code === "string"
+  ) {
+    return error.code;
+  }
+  if (error instanceof Error && error.name) {
+    return error.name;
+  }
+  return "UNKNOWN";
+}
+
 export async function GET() {
   await connection();
   const hasDatabaseUrl = Boolean(
@@ -22,9 +37,14 @@ export async function GET() {
       mode: "database",
       database: "connected",
     });
-  } catch {
+  } catch (error) {
     return NextResponse.json(
-      { ok: false, mode: "database", database: "error" },
+      {
+        ok: false,
+        mode: "database",
+        database: "error",
+        code: extractSafeErrorCode(error),
+      },
       { status: 503 }
     );
   }
