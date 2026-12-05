@@ -159,9 +159,16 @@ export const HAFIDZ_INVITATION: InvitationConfig = {
   noindex: true,
 };
 
-export const DUMMY_INVITATIONS: readonly InvitationConfig[] = [HAFIDZ_INVITATION];
+const globalForDummy = globalThis as unknown as {
+  dummyInvitations?: InvitationConfig[];
+  dummyRsvps?: DummyRsvpItem[];
+};
 
-export const DUMMY_RSVPS: DummyRsvpItem[] = [];
+export const DUMMY_INVITATIONS: InvitationConfig[] =
+  (globalForDummy.dummyInvitations ??= [HAFIDZ_INVITATION]);
+
+export const DUMMY_RSVPS: DummyRsvpItem[] =
+  (globalForDummy.dummyRsvps ??= []);
 
 export function findDummyInvitation(slug: string): InvitationConfig | null {
   return DUMMY_INVITATIONS.find((item) => item.slug === slug) ?? null;

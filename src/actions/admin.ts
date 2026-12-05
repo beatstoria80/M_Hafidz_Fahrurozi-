@@ -4,7 +4,11 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { isConstantTimeMatch } from "@/lib/auth";
+import {
+  ADMIN_COOKIE_NAME,
+  isAdminSessionValid,
+  isConstantTimeMatch,
+} from "@/lib/auth";
 import { HAFIDZ_INVITATION } from "@/lib/dummy-data";
 import {
   SafeAssetUrlSchema,
@@ -16,8 +20,7 @@ import {
   updateInvitationConfig,
   type DbMutationResult,
 } from "@/lib/invitation-repo";
-
-const ADMIN_COOKIE_NAME = "inv_admin_session";
+import { deleteMediaAsset } from "@/lib/media-store";
 
 const TokenSchema = z.object({
   token: z.string().trim().min(1).max(256),
@@ -54,11 +57,7 @@ const UpdateGiftSchema = AddGiftSchema.extend({
 });
 
 async function isAdminAuthorized(): Promise<boolean> {
-  const expected = process.env.ADMIN_TOKEN;
-  if (!expected) return false;
-  const cookieStore = await cookies();
-  const sessionCookie = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
-  return Boolean(sessionCookie) && isConstantTimeMatch(sessionCookie ?? "", expected);
+  return isAdminSessionValid();
 }
 
 function revalidateAllViews(slug: string): void {
@@ -122,6 +121,7 @@ export async function loginAdmin(formData: FormData): Promise<void> {
 export async function logoutAdmin(): Promise<void> {
   const cookieStore = await cookies();
   cookieStore.delete(ADMIN_COOKIE_NAME);
+  cookieStore.delete({ name: ADMIN_COOKIE_NAME, path: "/admin" });
   redirect("/admin");
 }
 
@@ -191,16 +191,25 @@ export async function removeGalleryMedia(formData: FormData): Promise<void> {
   });
   if (!parsed.success) redirect("/admin?status=invalid_input");
 
+  let removedMediaId: string | null = null;
   const result = await updateInvitationConfig(parsed.data.slug, (current) => {
     const baseMedia =
       current.galleryMedia && current.galleryMedia.length > 0
         ? current.galleryMedia
         : (HAFIDZ_INVITATION.galleryMedia ?? []);
+    const target = baseMedia.find((item) => item.id === parsed.data.itemId);
+    if (target?.url.startsWith("/api/media/")) {
+      removedMediaId = target.url.slice("/api/media/".length);
+    }
     return {
       ...current,
       galleryMedia: baseMedia.filter((item) => item.id !== parsed.data.itemId),
     };
   });
+
+  if (result.ok && removedMediaId) {
+    await deleteMediaAsset(removedMediaId);
+  }
 
   finishAdminMutation(result, parsed.data.slug, "media_removed");
 }

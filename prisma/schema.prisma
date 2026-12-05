@@ -29,3 +29,17 @@ model Rsvp {
 
   @@index([slug, createdAt])
 }
+
+model MediaAsset {
+  id        String   @id @default(cuid())
+  slug      String
+  type      String
+  mimeType  String
+  data      Bytes
+  size      Int
+  width     Int?
+  height    Int?
+  createdAt DateTime @default(now())
+
+  @@index([slug, createdAt])
+}

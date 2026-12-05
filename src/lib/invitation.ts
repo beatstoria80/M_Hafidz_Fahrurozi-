@@ -80,6 +80,7 @@ export const GalleryMediaItemSchema = z.object({
   type: z.enum(["photo", "video"]),
   url: SafeAssetUrlSchema,
   caption: z.string().max(120).optional(),
+  aspectRatio: z.number().positive().max(10).optional(),
 });
 export type GalleryMediaItem = z.infer<typeof GalleryMediaItemSchema>;
 

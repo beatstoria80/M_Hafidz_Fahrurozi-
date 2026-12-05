@@ -147,7 +147,7 @@ export function PokerMediaDeck({
                       alt={item.caption ?? `${altPrefix} ${idx + 1}`}
                       fill
                       unoptimized
-                      className="bg-white object-contain"
+                      className="bg-[#0d092b] object-cover"
                     />
                   ) : (
                     <div className="relative flex h-full w-full items-center justify-center bg-gradient-to-b from-[#1a124d] to-[#0b0724]">
@@ -256,18 +256,17 @@ export function PokerMediaDeck({
           {/* Adaptive Center Stage (fits iOS & Android viewports cleanly) */}
           <div className="relative my-2 flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-3xl border border-white/15 bg-black/45 p-2 shadow-2xl">
             {activeDeck.kind === "photo" ? (
-              <div className="relative h-full w-full">
-                <Image
-                  src={activeItem.url}
-                  alt={
-                    activeItem.caption ??
-                    `${altPrefix} ${activeDeck.index + 1}`
-                  }
-                  fill
-                  unoptimized
-                  className="object-contain"
-                />
-              </div>
+              <Image
+                src={activeItem.url}
+                alt={
+                  activeItem.caption ??
+                  `${altPrefix} ${activeDeck.index + 1}`
+                }
+                width={1200}
+                height={1200}
+                unoptimized
+                className="max-h-full max-w-full h-auto w-auto rounded-2xl object-contain"
+              />
             ) : (
               <video
                 key={activeItem.url}
@@ -379,7 +378,7 @@ export function PokerMediaDeck({
                           fill
                           unoptimized
                           loading="lazy"
-                          className="bg-white object-contain"
+                          className="bg-[#120d36] object-cover"
                         />
                       ) : (
                         <div className="flex h-full w-full flex-col items-center justify-center gap-0.5 bg-[#161042] text-[10px] font-bold text-amber-200">

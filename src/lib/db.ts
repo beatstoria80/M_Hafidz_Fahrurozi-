@@ -105,6 +105,23 @@ export async function ensureDatabaseSchema(): Promise<void> {
       END
       $$
     `);
+    await db.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS "MediaAsset" (
+        "id" TEXT NOT NULL,
+        "slug" TEXT NOT NULL,
+        "type" TEXT NOT NULL,
+        "mimeType" TEXT NOT NULL,
+        "data" BYTEA NOT NULL,
+        "size" INTEGER NOT NULL,
+        "width" INTEGER,
+        "height" INTEGER,
+        "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        CONSTRAINT "MediaAsset_pkey" PRIMARY KEY ("id")
+      )
+    `);
+    await db.$executeRawUnsafe(
+      `CREATE INDEX IF NOT EXISTS "MediaAsset_slug_createdAt_idx" ON "MediaAsset"("slug", "createdAt")`
+    );
   })().finally(() => {
     schemaInitPromise = null;
   });

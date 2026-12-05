@@ -1,20 +1,18 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { cookies } from "next/headers";
 import type { Metadata } from "next";
 import { z } from "zod";
 import {
-  addGalleryMedia,
   addGiftAccount,
   loginAdmin,
   logoutAdmin,
-  removeGalleryMedia,
   removeGiftAccount,
   replyToWish,
   retryDatabaseSetup,
   updateGiftAccount,
 } from "@/actions/admin";
-import { isConstantTimeMatch } from "@/lib/auth";
+import { AdminMediaManager } from "@/components/client/AdminMediaManager";
+import { isAdminSessionValid } from "@/lib/auth";
 import { HAFIDZ_INVITATION, PRIMARY_INVITATION_SLUG } from "@/lib/dummy-data";
 import {
   getDatabaseStatus,
@@ -93,13 +91,7 @@ interface AdminPageProps {
 
 async function AdminContent({ searchParams }: AdminPageProps) {
   const expectedToken = process.env.ADMIN_TOKEN;
-  const cookieStore = await cookies();
-  const sessionCookie = cookieStore.get("inv_admin_session")?.value;
-
-  const isAuthenticated =
-    Boolean(expectedToken) &&
-    Boolean(sessionCookie) &&
-    isConstantTimeMatch(sessionCookie ?? "", expectedToken ?? "");
+  const isAuthenticated = await isAdminSessionValid();
 
   const { error, status, code } = await searchParams;
   const rawError = Array.isArray(error) ? error[0] : error;
@@ -360,95 +352,11 @@ async function AdminContent({ searchParams }: AdminPageProps) {
           </span>
         </div>
 
-        <form action={addGalleryMedia} className="space-y-2.5">
-          <input type="hidden" name="slug" value={activeInv.slug} />
-          <div className="grid grid-cols-3 gap-2">
-            <select
-              name="type"
-              aria-label="Tipe aset"
-              className="min-h-[42px] rounded-xl border border-white/15 bg-[#090720] px-2.5 text-xs text-white focus:border-amber-300 focus:outline-none"
-            >
-              <option value="photo">Photo</option>
-              <option value="video">Video</option>
-            </select>
-            <input
-              name="caption"
-              type="text"
-              maxLength={120}
-              placeholder="Caption (opsional)"
-              className="col-span-2 min-h-[42px] rounded-xl border border-white/15 bg-black/35 px-3 text-xs text-white placeholder:text-white/40 focus:border-amber-300 focus:outline-none"
-            />
-          </div>
-          <input
-            name="url"
-            type="text"
-            required
-            placeholder="URL https://... atau /nama-file"
-            className="min-h-[42px] w-full rounded-xl border border-white/15 bg-black/35 px-3 text-xs text-white placeholder:text-white/40 focus:border-amber-300 focus:outline-none"
-          />
-          <button
-            type="submit"
-            className="min-h-[42px] w-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-xs font-bold text-slate-950 active:scale-[0.98]"
-          >
-            + Tambah ke Galeri
-          </button>
-        </form>
-
-        <details className="rounded-2xl border border-white/10 bg-black/25 p-3">
-          <summary className="cursor-pointer text-xs font-semibold text-white/90">
-            Daftar Foto ({photoAssets.length})
-          </summary>
-          <ul className="mt-2.5 max-h-48 space-y-2 overflow-y-auto">
-            {photoAssets.map((item) => (
-              <li
-                key={item.id}
-                className="flex items-center justify-between gap-2 rounded-xl bg-white/5 px-3 py-2 text-xs"
-              >
-                <span className="min-w-0 truncate text-white/90">
-                  {item.caption ?? item.url}
-                </span>
-                <form action={removeGalleryMedia}>
-                  <input type="hidden" name="slug" value={activeInv.slug} />
-                  <input type="hidden" name="itemId" value={item.id} />
-                  <button
-                    type="submit"
-                    className="shrink-0 rounded-full border border-rose-400/35 px-2.5 py-1 text-[10px] font-semibold text-rose-200"
-                  >
-                    Hapus
-                  </button>
-                </form>
-              </li>
-            ))}
-          </ul>
-        </details>
-
-        <details className="rounded-2xl border border-white/10 bg-black/25 p-3">
-          <summary className="cursor-pointer text-xs font-semibold text-white/90">
-            Daftar Video ({videoAssets.length})
-          </summary>
-          <ul className="mt-2.5 max-h-48 space-y-2 overflow-y-auto">
-            {videoAssets.map((item) => (
-              <li
-                key={item.id}
-                className="flex items-center justify-between gap-2 rounded-xl bg-white/5 px-3 py-2 text-xs"
-              >
-                <span className="min-w-0 truncate text-white/90">
-                  {item.caption ?? item.url}
-                </span>
-                <form action={removeGalleryMedia}>
-                  <input type="hidden" name="slug" value={activeInv.slug} />
-                  <input type="hidden" name="itemId" value={item.id} />
-                  <button
-                    type="submit"
-                    className="shrink-0 rounded-full border border-rose-400/35 px-2.5 py-1 text-[10px] font-semibold text-rose-200"
-                  >
-                    Hapus
-                  </button>
-                </form>
-              </li>
-            ))}
-          </ul>
-        </details>
+        <AdminMediaManager
+          slug={activeInv.slug}
+          photoAssets={photoAssets}
+          videoAssets={videoAssets}
+        />
       </section>
 
       {/* 3. Mobile Gift / Angpao Bank Accounts */}
