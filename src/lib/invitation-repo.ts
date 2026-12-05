@@ -1,10 +1,18 @@
 import { cache } from "react";
 import { Prisma } from "@prisma/client";
-import { db } from "@/lib/db";
+import {
+  db,
+  ensureDatabaseSchema,
+  extractSafeDbErrorCode,
+  hasDatabaseUrl,
+  runWithAutoSchema,
+  withDbTimeout,
+} from "@/lib/db";
 import { InvitationConfigSchema, type InvitationConfig } from "@/lib/invitation";
 import {
   DUMMY_INVITATIONS,
   DUMMY_RSVPS,
+  HAFIDZ_INVITATION,
   findDummyInvitation,
 } from "@/lib/dummy-data";
 
@@ -87,11 +95,8 @@ function normalizeInvitationMedia(config: InvitationConfig): InvitationConfig {
   };
 }
 
-function hasDatabaseUrl(): boolean {
-  return Boolean(process.env.DATABASE_URL && process.env.DATABASE_URL.trim().length > 0);
-}
-
-const DB_TIMEOUT_MS = 2000;
+const DB_READ_TIMEOUT_MS = 3500;
+const DB_WRITE_TIMEOUT_MS = 8000;
 const DB_COOLDOWN_MS = 30_000;
 let dbCooldownUntil = 0;
 
@@ -106,17 +111,70 @@ function markDbCooldown(): void {
   dbCooldownUntil = performance.now() + DB_COOLDOWN_MS;
 }
 
-async function withDbTimeout<T>(promise: Promise<T>): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
+export type DatabaseStatus =
+  | { readonly state: "not-configured" }
+  | { readonly state: "connected" }
+  | { readonly state: "error"; readonly code: string };
+
+export type DbMutationResult =
+  | { readonly ok: true }
+  | { readonly ok: false; readonly code: string };
+
+export async function getDatabaseStatus(): Promise<DatabaseStatus> {
+  if (!hasDatabaseUrl()) {
+    return { state: "not-configured" };
+  }
+
   try {
-    return await Promise.race([
-      promise,
-      new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new Error("DB_TIMEOUT")), DB_TIMEOUT_MS);
+    await runWithAutoSchema(() => db.invitation.count(), 3000);
+    dbCooldownUntil = 0;
+    return { state: "connected" };
+  } catch (error) {
+    markDbCooldown();
+    return { state: "error", code: extractSafeDbErrorCode(error) };
+  }
+}
+
+export async function initializeAndSeedDatabase(): Promise<DbMutationResult> {
+  dbCooldownUntil = 0;
+  if (!hasDatabaseUrl()) {
+    return { ok: false, code: "NO_DATABASE_URL" };
+  }
+
+  try {
+    await withDbTimeout(ensureDatabaseSchema(), DB_WRITE_TIMEOUT_MS);
+    const existing = await withDbTimeout(
+      db.invitation.findUnique({
+        where: { slug: HAFIDZ_INVITATION.slug },
+        select: { slug: true },
       }),
-    ]);
-  } finally {
-    if (timer !== undefined) clearTimeout(timer);
+      DB_WRITE_TIMEOUT_MS
+    );
+
+    if (!existing) {
+      const jsonConfig = JSON.parse(
+        JSON.stringify(HAFIDZ_INVITATION)
+      ) as Prisma.InputJsonValue;
+      await withDbTimeout(
+        db.invitation.create({
+          data: {
+            slug: HAFIDZ_INVITATION.slug,
+            eventType: HAFIDZ_INVITATION.eventType,
+            themeId: HAFIDZ_INVITATION.themeId,
+            noindex: HAFIDZ_INVITATION.noindex,
+            config: jsonConfig,
+          },
+        }),
+        DB_WRITE_TIMEOUT_MS
+      );
+    }
+
+    dbCooldownUntil = 0;
+    return { ok: true };
+  } catch (error) {
+    markDbCooldown();
+    console.error("Database initialization failed:", error);
+    return { ok: false, code: extractSafeDbErrorCode(error) };
   }
 }
 
@@ -154,8 +212,9 @@ export const getInvitation = cache(
     }
 
     try {
-      const row = await withDbTimeout(
-        db.invitation.findUnique({ where: { slug } })
+      const row = await runWithAutoSchema(
+        () => db.invitation.findUnique({ where: { slug } }),
+        DB_READ_TIMEOUT_MS
       );
       if (!row) return findDummyInvitation(slug);
 
@@ -186,21 +245,23 @@ export async function getRsvps(
   }
 
   try {
-    const [total, grouped, rows] = await withDbTimeout(
-      Promise.all([
-        db.rsvp.count({ where: { slug } }),
-        db.rsvp.groupBy({
-          by: ["status"],
-          where: { slug },
-          _count: { _all: true },
-        }),
-        db.rsvp.findMany({
-          where: { slug },
-          orderBy: { createdAt: "desc" },
-          skip: (safePage - 1) * pageSize,
-          take: pageSize,
-        }),
-      ])
+    const [total, grouped, rows] = await runWithAutoSchema(
+      () =>
+        Promise.all([
+          db.rsvp.count({ where: { slug } }),
+          db.rsvp.groupBy({
+            by: ["status"],
+            where: { slug },
+            _count: { _all: true },
+          }),
+          db.rsvp.findMany({
+            where: { slug },
+            orderBy: { createdAt: "desc" },
+            skip: (safePage - 1) * pageSize,
+            take: pageSize,
+          }),
+        ]),
+      DB_READ_TIMEOUT_MS
     );
 
     let hadir = 0;
@@ -242,19 +303,22 @@ export async function getRsvps(
 export async function updateInvitationConfig(
   slug: string,
   updater: (current: InvitationConfig) => InvitationConfig
-): Promise<boolean> {
+): Promise<DbMutationResult> {
   if (!hasDatabaseUrl()) {
     const idx = DUMMY_INVITATIONS.findIndex((item) => item.slug === slug);
-    if (idx === -1) return false;
+    if (idx === -1) return { ok: false, code: "NOT_FOUND" };
     const next = updater(DUMMY_INVITATIONS[idx]);
     const validated = InvitationConfigSchema.safeParse(next);
-    if (!validated.success) return false;
+    if (!validated.success) return { ok: false, code: "VALIDATION" };
     (DUMMY_INVITATIONS as InvitationConfig[])[idx] = validated.data;
-    return true;
+    return { ok: true };
   }
 
   try {
-    const existing = await db.invitation.findUnique({ where: { slug } });
+    const existing = await runWithAutoSchema(
+      () => db.invitation.findUnique({ where: { slug } }),
+      DB_WRITE_TIMEOUT_MS
+    );
     const baseConfigParsed = existing
       ? InvitationConfigSchema.safeParse(existing.config)
       : null;
@@ -262,35 +326,39 @@ export async function updateInvitationConfig(
       baseConfigParsed && baseConfigParsed.success
         ? normalizeInvitationMedia(baseConfigParsed.data)
         : findDummyInvitation(slug);
-    if (!baseConfig) return false;
+    if (!baseConfig) return { ok: false, code: "NOT_FOUND" };
 
     const next = updater(baseConfig);
     const validated = InvitationConfigSchema.safeParse(next);
-    if (!validated.success) return false;
+    if (!validated.success) return { ok: false, code: "VALIDATION" };
 
     const jsonConfig = JSON.parse(
       JSON.stringify(validated.data)
     ) as Prisma.InputJsonValue;
 
-    await db.invitation.upsert({
-      where: { slug },
-      create: {
-        slug: validated.data.slug,
-        eventType: validated.data.eventType,
-        themeId: validated.data.themeId,
-        noindex: validated.data.noindex,
-        config: jsonConfig,
-      },
-      update: {
-        config: jsonConfig,
-      },
-    });
+    await runWithAutoSchema(
+      () =>
+        db.invitation.upsert({
+          where: { slug },
+          create: {
+            slug: validated.data.slug,
+            eventType: validated.data.eventType,
+            themeId: validated.data.themeId,
+            noindex: validated.data.noindex,
+            config: jsonConfig,
+          },
+          update: {
+            config: jsonConfig,
+          },
+        }),
+      DB_WRITE_TIMEOUT_MS
+    );
     dbCooldownUntil = 0;
-    return true;
+    return { ok: true };
   } catch (error) {
     markDbCooldown();
     console.error("Database write failed in updateInvitationConfig:", error);
-    return false;
+    return { ok: false, code: extractSafeDbErrorCode(error) };
   }
 }
 
@@ -314,11 +382,13 @@ export async function listInvitations(): Promise<
   }
 
   try {
-    const rows = await withDbTimeout(
-      db.invitation.findMany({
-        orderBy: { createdAt: "desc" },
-        include: { _count: { select: { rsvps: true } } },
-      })
+    const rows = await runWithAutoSchema(
+      () =>
+        db.invitation.findMany({
+          orderBy: { createdAt: "desc" },
+          include: { _count: { select: { rsvps: true } } },
+        }),
+      DB_READ_TIMEOUT_MS
     );
 
     if (rows.length === 0) {

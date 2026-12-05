@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
-import { db } from "@/lib/db";
+import { db, hasDatabaseUrl, runWithAutoSchema } from "@/lib/db";
 import { DUMMY_RSVPS, findDummyInvitation } from "@/lib/dummy-data";
 import { rateLimit } from "@/lib/rate-limit";
 
@@ -52,7 +52,7 @@ export async function submitRsvp(formData: FormData): Promise<RsvpResult> {
 
   const hasWhatsapp = Boolean(parsed.data.whatsapp);
 
-  if (!process.env.DATABASE_URL) {
+  if (!hasDatabaseUrl()) {
     if (!findDummyInvitation(parsed.data.slug)) {
       return { ok: false, error: "NOT_FOUND" };
     }
@@ -81,36 +81,48 @@ export async function submitRsvp(formData: FormData): Promise<RsvpResult> {
   }
 
   try {
-    let invitation = await db.invitation.findUnique({
-      where: { slug: parsed.data.slug },
-      select: { slug: true },
-    });
+    let invitation = await runWithAutoSchema(
+      () =>
+        db.invitation.findUnique({
+          where: { slug: parsed.data.slug },
+          select: { slug: true },
+        }),
+      4000
+    );
     if (!invitation) {
       const fallbackInv = findDummyInvitation(parsed.data.slug);
       if (!fallbackInv) return { ok: false, error: "NOT_FOUND" };
       const jsonConfig = JSON.parse(
         JSON.stringify(fallbackInv)
       ) as Prisma.InputJsonValue;
-      invitation = await db.invitation.create({
-        data: {
-          slug: fallbackInv.slug,
-          eventType: fallbackInv.eventType,
-          themeId: fallbackInv.themeId,
-          noindex: fallbackInv.noindex,
-          config: jsonConfig,
-        },
-        select: { slug: true },
-      });
+      invitation = await runWithAutoSchema(
+        () =>
+          db.invitation.create({
+            data: {
+              slug: fallbackInv.slug,
+              eventType: fallbackInv.eventType,
+              themeId: fallbackInv.themeId,
+              noindex: fallbackInv.noindex,
+              config: jsonConfig,
+            },
+            select: { slug: true },
+          }),
+        4000
+      );
     }
 
-    const created = await db.rsvp.create({
-      data: {
-        slug: parsed.data.slug,
-        name: parsed.data.name,
-        status: "HADIR",
-        message: parsed.data.message,
-      },
-    });
+    const created = await runWithAutoSchema(
+      () =>
+        db.rsvp.create({
+          data: {
+            slug: parsed.data.slug,
+            name: parsed.data.name,
+            status: "HADIR",
+            message: parsed.data.message,
+          },
+        }),
+      4000
+    );
     revalidatePath("/");
     revalidatePath(`/${parsed.data.slug}`);
     return {

@@ -1,28 +1,15 @@
 import { connection, NextResponse } from "next/server";
-import { db } from "@/lib/db";
-
-function extractSafeErrorCode(error: unknown): string {
-  if (
-    error !== null &&
-    typeof error === "object" &&
-    "code" in error &&
-    typeof error.code === "string"
-  ) {
-    return error.code;
-  }
-  if (error instanceof Error && error.name) {
-    return error.name;
-  }
-  return "UNKNOWN";
-}
+import {
+  db,
+  extractSafeDbErrorCode,
+  hasDatabaseUrl,
+  runWithAutoSchema,
+} from "@/lib/db";
 
 export async function GET() {
   await connection();
-  const hasDatabaseUrl = Boolean(
-    process.env.DATABASE_URL && process.env.DATABASE_URL.trim().length > 0
-  );
 
-  if (!hasDatabaseUrl) {
+  if (!hasDatabaseUrl()) {
     return NextResponse.json({
       ok: true,
       mode: "dummy",
@@ -31,7 +18,7 @@ export async function GET() {
   }
 
   try {
-    await db.$queryRaw`SELECT 1`;
+    await runWithAutoSchema(() => db.invitation.count(), 3000);
     return NextResponse.json({
       ok: true,
       mode: "database",
@@ -43,7 +30,7 @@ export async function GET() {
         ok: false,
         mode: "database",
         database: "error",
-        code: extractSafeErrorCode(error),
+        code: extractSafeDbErrorCode(error),
       },
       { status: 503 }
     );

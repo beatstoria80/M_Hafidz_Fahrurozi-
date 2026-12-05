@@ -11,11 +11,16 @@ import {
   removeGalleryMedia,
   removeGiftAccount,
   replyToWish,
+  retryDatabaseSetup,
   updateGiftAccount,
 } from "@/actions/admin";
 import { isConstantTimeMatch } from "@/lib/auth";
 import { HAFIDZ_INVITATION, PRIMARY_INVITATION_SLUG } from "@/lib/dummy-data";
-import { getInvitation, getRsvps } from "@/lib/invitation-repo";
+import {
+  getDatabaseStatus,
+  getInvitation,
+  getRsvps,
+} from "@/lib/invitation-repo";
 
 export const metadata: Metadata = {
   title: "Admin Dashboard — Walimatul Khitan Hafidz",
@@ -37,7 +42,15 @@ const StatusParamSchema = z
     "gift_removed",
     "invalid_input",
     "save_failed",
+    "db_ready",
+    "db_failed",
   ])
+  .optional()
+  .catch(undefined);
+
+const CodeParamSchema = z
+  .string()
+  .regex(/^[A-Za-z0-9_]{1,32}$/)
   .optional()
   .catch(undefined);
 
@@ -49,13 +62,32 @@ const STATUS_MESSAGES: Record<string, string> = {
   gift_updated: "Rekening gift diperbarui.",
   gift_removed: "Rekening gift dihapus.",
   invalid_input: "Periksa format input (URL harus diawali / atau https://).",
-  save_failed: "Gagal menyimpan. Pastikan database aktif.",
+  save_failed: "Gagal menyimpan ke database.",
+  db_ready: "Database terhubung dan tabel undangan siap digunakan.",
+  db_failed: "Koneksi atau inisialisasi database gagal.",
 };
+
+const DB_ERROR_HINTS: Record<string, string> = {
+  P1000: "Username atau password di DATABASE_URL tidak valid.",
+  P1001: "Server database tidak terjangkau. Jika memakai Supabase di Vercel, gunakan URI Transaction/Session Pooler (*.pooler.supabase.com) bukan host direct db.*.supabase.co, dan pastikan ?sslmode=require aktif.",
+  P1017: "Koneksi ditutup oleh server database. Jika memakai Supabase Transaction Pooler (port 6543), pastikan query ?pgbouncer=true&sslmode=require disertakan.",
+  P2021: "Tabel database belum ada. Klik tombol Inisialisasi DB di bawah untuk membuat tabel otomatis.",
+  DB_TIMEOUT: "Koneksi database timeout (>2.5-5 detik). Pastikan region database dekat dengan Vercel atau database tidak sedang sleep.",
+  PrismaClientInitializationError: "Prisma gagal inisialisasi koneksi. Periksa format string DATABASE_URL di Environment Variables Vercel.",
+};
+
+function describeDbErrorHint(code: string): string {
+  return (
+    DB_ERROR_HINTS[code] ??
+    "Periksa kembali format DATABASE_URL di Environment Variables Vercel (pastikan postgresql://... dan ?sslmode=require)."
+  );
+}
 
 interface AdminPageProps {
   searchParams: Promise<{
     error?: string | string[];
     status?: string | string[];
+    code?: string | string[];
   }>;
 }
 
@@ -69,11 +101,13 @@ async function AdminContent({ searchParams }: AdminPageProps) {
     Boolean(sessionCookie) &&
     isConstantTimeMatch(sessionCookie ?? "", expectedToken ?? "");
 
-  const { error, status } = await searchParams;
+  const { error, status, code } = await searchParams;
   const rawError = Array.isArray(error) ? error[0] : error;
   const errorCode = ErrorParamSchema.parse(rawError);
   const rawStatus = Array.isArray(status) ? status[0] : status;
   const statusCode = StatusParamSchema.parse(rawStatus);
+  const rawCode = Array.isArray(code) ? code[0] : code;
+  const detailCode = CodeParamSchema.parse(rawCode);
 
   if (!isAuthenticated) {
     return (
@@ -139,7 +173,8 @@ async function AdminContent({ searchParams }: AdminPageProps) {
     );
   }
 
-  const [primaryInv, wishesSummary] = await Promise.all([
+  const [dbStatus, primaryInv, wishesSummary] = await Promise.all([
+    getDatabaseStatus(),
     getInvitation(PRIMARY_INVITATION_SLUG),
     getRsvps(PRIMARY_INVITATION_SLUG, 1, 50),
   ]);
@@ -153,9 +188,6 @@ async function AdminContent({ searchParams }: AdminPageProps) {
   const videoAssets = mediaList.filter((m) => m.type === "video");
   const giftList = activeInv.gifts ?? HAFIDZ_INVITATION.gifts ?? [];
   const wishReplies = activeInv.wishReplies ?? {};
-  const hasDatabase = Boolean(
-    process.env.DATABASE_URL && process.env.DATABASE_URL.trim().length > 0
-  );
 
   return (
     <main className="mx-auto min-h-dvh w-full max-w-[430px] space-y-5 bg-[#07051a] px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))] text-white">
@@ -187,21 +219,60 @@ async function AdminContent({ searchParams }: AdminPageProps) {
         </div>
       </header>
 
-      {!hasDatabase && (
-        <p className="rounded-2xl border border-amber-300/35 bg-amber-400/10 px-3.5 py-2.5 text-[11px] leading-relaxed text-amber-200">
-          Mode Preview: isi <code>DATABASE_URL</code> di Vercel agar perubahan tersimpan permanen.
-        </p>
+      {dbStatus.state === "connected" && (
+        <div className="flex items-center justify-between gap-2 rounded-2xl border border-emerald-400/30 bg-emerald-500/10 px-3.5 py-2 text-[11px] text-emerald-200">
+          <span>Database PostgreSQL aktif — perubahan tersimpan permanen.</span>
+        </div>
+      )}
+
+      {dbStatus.state === "not-configured" && (
+        <div className="space-y-2 rounded-2xl border border-amber-300/35 bg-amber-400/10 px-3.5 py-3 text-[11px] leading-relaxed text-amber-100">
+          <p className="font-semibold text-amber-300">
+            Mode Preview: <code>DATABASE_URL</code> belum diisi
+          </p>
+          <p className="text-amber-100/85">
+            Agar data ucapan, galeri, dan rekening Gift tersimpan permanen di Vercel:
+          </p>
+          <ol className="list-inside list-decimal space-y-0.5 text-amber-100/85">
+            <li>Buat PostgreSQL gratis (Neon / Supabase / Vercel Postgres).</li>
+            <li>
+              Salin connection string ke Vercel → Settings → Environment Variables sebagai{" "}
+              <code>DATABASE_URL</code>.
+            </li>
+            <li>Redeploy Vercel (tabel dibuat otomatis saat koneksi pertama).</li>
+          </ol>
+        </div>
+      )}
+
+      {dbStatus.state === "error" && (
+        <div className="space-y-2.5 rounded-2xl border border-rose-400/40 bg-rose-500/15 px-3.5 py-3 text-[11px] leading-relaxed text-rose-100">
+          <p className="font-semibold text-rose-200">
+            Koneksi Database Bermasalah (<code>{dbStatus.code}</code>)
+          </p>
+          <p className="text-rose-100/85">{describeDbErrorHint(dbStatus.code)}</p>
+          <form action={retryDatabaseSetup}>
+            <button
+              type="submit"
+              className="min-h-[36px] rounded-full bg-rose-300 px-3.5 text-[11px] font-bold text-slate-950 transition active:scale-95"
+            >
+              Inisialisasi Tabel & Cek Koneksi DB
+            </button>
+          </form>
+        </div>
       )}
 
       {statusCode && STATUS_MESSAGES[statusCode] && (
         <p
           className={`rounded-2xl border px-3.5 py-2.5 text-xs font-medium ${
-            statusCode === "invalid_input" || statusCode === "save_failed"
+            statusCode === "invalid_input" ||
+            statusCode === "save_failed" ||
+            statusCode === "db_failed"
               ? "border-rose-400/35 bg-rose-500/15 text-rose-200"
               : "border-emerald-400/35 bg-emerald-500/15 text-emerald-200"
           }`}
         >
           {STATUS_MESSAGES[statusCode]}
+          {detailCode ? ` (kode: ${detailCode})` : ""}
         </p>
       )}
 

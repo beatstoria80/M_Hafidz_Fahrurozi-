@@ -11,7 +11,11 @@ import {
   type GalleryMediaItem,
   type GiftAccount,
 } from "@/lib/invitation";
-import { updateInvitationConfig } from "@/lib/invitation-repo";
+import {
+  initializeAndSeedDatabase,
+  updateInvitationConfig,
+  type DbMutationResult,
+} from "@/lib/invitation-repo";
 
 const ADMIN_COOKIE_NAME = "inv_admin_session";
 
@@ -59,8 +63,34 @@ async function isAdminAuthorized(): Promise<boolean> {
 
 function revalidateAllViews(slug: string): void {
   revalidatePath("/");
+  revalidatePath("/family");
   revalidatePath(`/${slug}`);
+  revalidatePath(`/${slug}/family`);
   revalidatePath("/admin");
+}
+
+function finishAdminMutation(
+  result: DbMutationResult,
+  slug: string,
+  successStatus: string
+): never {
+  if (!result.ok) {
+    redirect(`/admin?status=save_failed&code=${encodeURIComponent(result.code)}`);
+  }
+  revalidateAllViews(slug);
+  redirect(`/admin?status=${encodeURIComponent(successStatus)}`);
+}
+
+export async function retryDatabaseSetup(): Promise<void> {
+  if (!(await isAdminAuthorized())) redirect("/admin");
+
+  const result = await initializeAndSeedDatabase();
+  if (!result.ok) {
+    redirect(`/admin?status=db_failed&code=${encodeURIComponent(result.code)}`);
+  }
+  revalidatePath("/admin");
+  revalidatePath("/");
+  redirect("/admin?status=db_ready");
 }
 
 export async function loginAdmin(formData: FormData): Promise<void> {
@@ -105,7 +135,7 @@ export async function replyToWish(formData: FormData): Promise<void> {
   });
   if (!parsed.success) redirect("/admin?status=invalid_input");
 
-  const ok = await updateInvitationConfig(parsed.data.slug, (current) => ({
+  const result = await updateInvitationConfig(parsed.data.slug, (current) => ({
     ...current,
     wishReplies: {
       ...(current.wishReplies ?? {}),
@@ -116,9 +146,7 @@ export async function replyToWish(formData: FormData): Promise<void> {
     },
   }));
 
-  if (!ok) redirect("/admin?status=save_failed");
-  revalidateAllViews(parsed.data.slug);
-  redirect("/admin?status=replied");
+  finishAdminMutation(result, parsed.data.slug, "replied");
 }
 
 export async function addGalleryMedia(formData: FormData): Promise<void> {
@@ -140,7 +168,7 @@ export async function addGalleryMedia(formData: FormData): Promise<void> {
     caption: parsed.data.caption,
   };
 
-  const ok = await updateInvitationConfig(parsed.data.slug, (current) => {
+  const result = await updateInvitationConfig(parsed.data.slug, (current) => {
     const baseMedia =
       current.galleryMedia && current.galleryMedia.length > 0
         ? current.galleryMedia
@@ -151,9 +179,7 @@ export async function addGalleryMedia(formData: FormData): Promise<void> {
     };
   });
 
-  if (!ok) redirect("/admin?status=save_failed");
-  revalidateAllViews(parsed.data.slug);
-  redirect("/admin?status=media_added");
+  finishAdminMutation(result, parsed.data.slug, "media_added");
 }
 
 export async function removeGalleryMedia(formData: FormData): Promise<void> {
@@ -165,7 +191,7 @@ export async function removeGalleryMedia(formData: FormData): Promise<void> {
   });
   if (!parsed.success) redirect("/admin?status=invalid_input");
 
-  const ok = await updateInvitationConfig(parsed.data.slug, (current) => {
+  const result = await updateInvitationConfig(parsed.data.slug, (current) => {
     const baseMedia =
       current.galleryMedia && current.galleryMedia.length > 0
         ? current.galleryMedia
@@ -176,9 +202,7 @@ export async function removeGalleryMedia(formData: FormData): Promise<void> {
     };
   });
 
-  if (!ok) redirect("/admin?status=save_failed");
-  revalidateAllViews(parsed.data.slug);
-  redirect("/admin?status=media_removed");
+  finishAdminMutation(result, parsed.data.slug, "media_removed");
 }
 
 export async function addGiftAccount(formData: FormData): Promise<void> {
@@ -202,14 +226,12 @@ export async function addGiftAccount(formData: FormData): Promise<void> {
     note: parsed.data.note,
   };
 
-  const ok = await updateInvitationConfig(parsed.data.slug, (current) => ({
+  const result = await updateInvitationConfig(parsed.data.slug, (current) => ({
     ...current,
     gifts: [...(current.gifts ?? HAFIDZ_INVITATION.gifts ?? []), newGift],
   }));
 
-  if (!ok) redirect("/admin?status=save_failed");
-  revalidateAllViews(parsed.data.slug);
-  redirect("/admin?status=gift_added");
+  finishAdminMutation(result, parsed.data.slug, "gift_added");
 }
 
 export async function updateGiftAccount(formData: FormData): Promise<void> {
@@ -226,7 +248,7 @@ export async function updateGiftAccount(formData: FormData): Promise<void> {
   });
   if (!parsed.success) redirect("/admin?status=invalid_input");
 
-  const ok = await updateInvitationConfig(parsed.data.slug, (current) => {
+  const result = await updateInvitationConfig(parsed.data.slug, (current) => {
     const existingGifts = current.gifts ?? HAFIDZ_INVITATION.gifts ?? [];
     return {
       ...current,
@@ -244,9 +266,7 @@ export async function updateGiftAccount(formData: FormData): Promise<void> {
     };
   });
 
-  if (!ok) redirect("/admin?status=save_failed");
-  revalidateAllViews(parsed.data.slug);
-  redirect("/admin?status=gift_updated");
+  finishAdminMutation(result, parsed.data.slug, "gift_updated");
 }
 
 export async function removeGiftAccount(formData: FormData): Promise<void> {
@@ -258,14 +278,12 @@ export async function removeGiftAccount(formData: FormData): Promise<void> {
   });
   if (!parsed.success) redirect("/admin?status=invalid_input");
 
-  const ok = await updateInvitationConfig(parsed.data.slug, (current) => ({
+  const result = await updateInvitationConfig(parsed.data.slug, (current) => ({
     ...current,
     gifts: (current.gifts ?? HAFIDZ_INVITATION.gifts ?? []).filter(
       (gift) => gift.id !== parsed.data.itemId
     ),
   }));
 
-  if (!ok) redirect("/admin?status=save_failed");
-  revalidateAllViews(parsed.data.slug);
-  redirect("/admin?status=gift_removed");
+  finishAdminMutation(result, parsed.data.slug, "gift_removed");
 }
