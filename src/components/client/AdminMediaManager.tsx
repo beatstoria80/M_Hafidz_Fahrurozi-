@@ -28,7 +28,8 @@ interface SelectedMediaPreview {
 
 const SINGLE_UPLOAD_THRESHOLD_BYTES = 1_800_000;
 const CHUNK_SIZE_BYTES = 1_500_000;
-const MAX_VIDEO_BYTES = 25 * 1024 * 1024;
+const MAX_PHOTO_BYTES = 15 * 1024 * 1024;
+const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 const MAX_PHOTO_DIMENSION = 1440;
 
 function formatAspectLabel(ratio: number | undefined): string | null {
@@ -184,10 +185,19 @@ export function AdminMediaManager({
       return;
     }
 
+    if (isPhoto && file.size > MAX_PHOTO_BYTES) {
+      setFeedback({
+        kind: "error",
+        text: "Ukuran foto maksimal 15 MB.",
+      });
+      clearSelection();
+      return;
+    }
+
     if (isVideo && file.size > MAX_VIDEO_BYTES) {
       setFeedback({
         kind: "error",
-        text: "Ukuran video maksimal 25 MB.",
+        text: "Ukuran video maksimal 50 MB.",
       });
       clearSelection();
       return;
@@ -433,17 +443,35 @@ export function AdminMediaManager({
 
         <label
           htmlFor="admin-media-file"
-          className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-amber-300/50 bg-black/30 px-4 py-4 text-center transition hover:border-amber-300 hover:bg-black/40 active:scale-[0.99]"
+          className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-amber-300/60 bg-black/35 px-5 py-7 text-center transition hover:border-amber-300 hover:bg-black/45 active:scale-[0.99]"
         >
-          <span className="text-xs font-semibold text-amber-200">
+          <span
+            aria-hidden="true"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-amber-300/45 bg-amber-300/15 text-amber-300"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-5 w-5"
+            >
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+          </span>
+          <span className="text-sm font-bold text-amber-200 sm:text-base">
             {selected
               ? `Terpilih: ${selected.file.name}`
               : "Pilih Foto atau Video dari Perangkat"}
           </span>
-          <span className="text-[11px] text-white/60">
+          <span className="text-xs leading-relaxed text-white/70 sm:text-sm">
             {selected
               ? `${selected.type === "photo" ? "Foto" : "Video"} • ${selected.width}×${selected.height}px (Aspek rasio otomatis adaptif)`
-              : "Mendukung portrait, landscape, atau square • Foto maks 5 MB, Video maks 25 MB"}
+              : "Mendukung portrait, landscape, atau square • Foto maks 15 MB, Video maks 50 MB"}
           </span>
         </label>
 

@@ -14,8 +14,8 @@ export const ALLOWED_VIDEO_MIMES = new Set([
   "video/quicktime",
 ]);
 
-export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
-export const MAX_VIDEO_BYTES = 25 * 1024 * 1024;
+export const MAX_PHOTO_BYTES = 15 * 1024 * 1024;
+export const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 const MEDIA_ID_REGEX = /^[a-zA-Z0-9_-]{4,64}$/;
 
 export interface StoredMediaRecord {

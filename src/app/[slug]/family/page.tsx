@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { PRIMARY_INVITATION_SLUG } from "@/lib/dummy-data";
 import { getInvitation } from "@/lib/invitation-repo";
 import { FamilyView } from "@/components/sections/FamilyView";
 import InvitationLoading from "@/app/[slug]/loading";
@@ -17,12 +18,21 @@ export async function generateMetadata({
   if (!inv) return {};
 
   const names = inv.people.map((p) => p.fullName).join(" & ");
+  const description =
+    inv.family?.biography.slice(0, 150) ?? `Biografi keluarga ${names}`;
+  const allowIndex = slug === PRIMARY_INVITATION_SLUG || !inv.noindex;
   return {
     title: `Family — ${names}`,
-    description:
-      inv.family?.biography.slice(0, 150) ??
-      `Biografi keluarga ${names}`,
-    robots: { index: !inv.noindex, follow: !inv.noindex },
+    description,
+    alternates: { canonical: `/${slug}/family` },
+    robots: { index: allowIndex, follow: allowIndex },
+    openGraph: {
+      title: `Family — ${names}`,
+      description,
+      url: `/${slug}/family`,
+      type: "website",
+      images: ["/keluarga-ceria.png"],
+    },
   };
 }
 

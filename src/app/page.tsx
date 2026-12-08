@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { PRIMARY_INVITATION_SLUG } from "@/lib/dummy-data";
 import { getInvitation } from "@/lib/invitation-repo";
+import { DEFAULT_OG_IMAGE_PATH } from "@/lib/site";
 import { InvitationView } from "@/components/sections/InvitationView";
 import InvitationLoading from "@/app/[slug]/loading";
 
@@ -23,11 +24,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title,
     description: inv.openingPrayer.slice(0, 150),
-    robots: { index: !inv.noindex, follow: !inv.noindex },
+    alternates: { canonical: "/" },
+    robots: { index: true, follow: true },
     openGraph: {
       title,
       description: inv.openingPrayer.slice(0, 150),
+      url: "/",
       type: "website",
+      images: [inv.people[0]?.photoUrl ?? DEFAULT_OG_IMAGE_PATH],
     },
   };
 }

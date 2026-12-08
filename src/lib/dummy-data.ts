@@ -156,7 +156,7 @@ export const HAFIDZ_INVITATION: InvitationConfig = {
   openingPrayer:
     "Dengan memohon rahmat Allah SWT, kami mengundang kehadiran dan doa restu Anda.",
   closingNote: "Terima kasih atas doa dan kehadirannya.",
-  noindex: true,
+  noindex: false,
 };
 
 const globalForDummy = globalThis as unknown as {

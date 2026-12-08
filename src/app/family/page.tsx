@@ -14,12 +14,20 @@ export async function generateMetadata(): Promise<Metadata> {
   if (!inv) return {};
 
   const names = inv.people.map((p) => p.fullName).join(" & ");
+  const description =
+    inv.family?.biography.slice(0, 150) ?? `Biografi keluarga ${names}`;
   return {
     title: `Family — ${names}`,
-    description:
-      inv.family?.biography.slice(0, 150) ??
-      `Biografi keluarga ${names}`,
-    robots: { index: !inv.noindex, follow: !inv.noindex },
+    description,
+    alternates: { canonical: "/family" },
+    robots: { index: true, follow: true },
+    openGraph: {
+      title: `Family — ${names}`,
+      description,
+      url: "/family",
+      type: "website",
+      images: ["/keluarga-ceria.png"],
+    },
   };
 }
 

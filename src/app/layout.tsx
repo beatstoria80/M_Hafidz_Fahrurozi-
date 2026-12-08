@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Fredoka, Nunito } from "next/font/google";
+import { DEFAULT_OG_IMAGE_PATH, getMetadataBase, getSiteUrl } from "@/lib/site";
 import "./globals.css";
 
 const nunito = Nunito({
@@ -15,10 +16,50 @@ const fredoka = Fredoka({
   display: "swap",
 });
 
+const siteUrl = getSiteUrl();
+const googleVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
+
 export const metadata: Metadata = {
+  metadataBase: getMetadataBase(),
   title: "Walimatul Khitan — Muhammad Hafidz Fahrurozi",
   description:
     "Undangan Walimatul Khitan Muhammad Hafidz Fahrurozi — 20 Desember 2026.",
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  openGraph: {
+    title: "Walimatul Khitan — Muhammad Hafidz Fahrurozi",
+    description:
+      "Undangan Walimatul Khitan Muhammad Hafidz Fahrurozi — 20 Desember 2026.",
+    url: siteUrl,
+    siteName: "Undangan Ceria — Khitanan Hafidz",
+    locale: "id_ID",
+    type: "website",
+    images: [
+      {
+        url: DEFAULT_OG_IMAGE_PATH,
+        alt: "Muhammad Hafidz Fahrurozi",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Walimatul Khitan — Muhammad Hafidz Fahrurozi",
+    description:
+      "Undangan Walimatul Khitan Muhammad Hafidz Fahrurozi — 20 Desember 2026.",
+    images: [DEFAULT_OG_IMAGE_PATH],
+  },
+  verification: googleVerification ? { google: googleVerification } : undefined,
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
