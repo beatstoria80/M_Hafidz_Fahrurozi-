@@ -19,6 +19,29 @@ const fredoka = Fredoka({
 const siteUrl = getSiteUrl();
 const googleVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
 
+const siteStructuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      name: "Undangan Ceria",
+      url: siteUrl,
+    },
+    {
+      "@type": "WebPage",
+      url: siteUrl,
+      name: "Walimatul Khitan — Muhammad Hafidz Fahrurozi",
+      description:
+        "Undangan Walimatul Khitan Muhammad Hafidz Fahrurozi — 20 Desember 2026.",
+      primaryImageOfPage: {
+        "@type": "ImageObject",
+        url: `${siteUrl}${DEFAULT_OG_IMAGE_PATH}`,
+      },
+      thumbnailUrl: `${siteUrl}${DEFAULT_OG_IMAGE_PATH}`,
+    },
+  ],
+};
+
 export const metadata: Metadata = {
   metadataBase: getMetadataBase(),
   title: "Walimatul Khitan — Muhammad Hafidz Fahrurozi",
@@ -82,7 +105,15 @@ export default function RootLayout({
       lang="id"
       className={`${nunito.variable} ${fredoka.variable} h-full antialiased`}
     >
-      <body className="min-h-dvh bg-[#07051a] text-white">{children}</body>
+      <body className="min-h-dvh bg-[#07051a] text-white">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(siteStructuredData),
+          }}
+        />
+        {children}
+      </body>
     </html>
   );
 }
