@@ -122,6 +122,15 @@ export async function ensureDatabaseSchema(): Promise<void> {
     await db.$executeRawUnsafe(
       `CREATE INDEX IF NOT EXISTS "MediaAsset_slug_createdAt_idx" ON "MediaAsset"("slug", "createdAt")`
     );
+    await db.$executeRawUnsafe(
+      `ALTER TABLE "Invitation" ENABLE ROW LEVEL SECURITY`
+    );
+    await db.$executeRawUnsafe(
+      `ALTER TABLE "Rsvp" ENABLE ROW LEVEL SECURITY`
+    );
+    await db.$executeRawUnsafe(
+      `ALTER TABLE "MediaAsset" ENABLE ROW LEVEL SECURITY`
+    );
   })().finally(() => {
     schemaInitPromise = null;
   });
